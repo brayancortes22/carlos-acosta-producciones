@@ -32,8 +32,8 @@ export function Navbar({ settings }: NavbarProps) {
     <header
       className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
         scrolled
-          ? 'border-b border-white/10 bg-[#04060A]/90 py-3 backdrop-blur-xl'
-          : 'bg-gradient-to-b from-[#04060A]/90 via-[#04060A]/55 to-transparent py-4'
+          ? 'border-b border-white/15 bg-[#0A1222]/92 py-3 backdrop-blur-xl'
+          : 'bg-gradient-to-b from-[#0A1222]/92 via-[#0A1222]/60 to-transparent py-4'
       }`}
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6">
@@ -93,7 +93,7 @@ export function Navbar({ settings }: NavbarProps) {
       </div>
 
       {menuOpen && (
-        <div className="border-t border-white/10 bg-[#04060A]/95 px-6 py-5 backdrop-blur-xl md:hidden">
+        <div className="border-t border-white/15 bg-[#0C172E]/96 px-6 py-5 backdrop-blur-xl md:hidden">
           <div className="flex flex-col gap-4">
             {NAV_LINKS.map((item) => {
               const active = pathname === item.to;

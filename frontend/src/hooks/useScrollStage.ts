@@ -41,7 +41,7 @@ export function useScrollStage(overrideStep: number | null = null) {
 
       if (droneSection) {
         const rect = droneSection.getBoundingClientRect();
-        const inView = rect.top < vh * 0.85 && rect.bottom > vh * 0.18;
+        const inView = rect.top < vh * 0.85 && rect.bottom > vh * 0.42;
         if (inView) {
           const totalTravel = Math.max(rect.height - vh * 0.35, 1);
           const traveled = Math.min(totalTravel, Math.max(0, vh * 0.65 - rect.top));

@@ -20,7 +20,7 @@ export function Footer({ settings }: FooterProps) {
   );
 
   return (
-    <footer className="relative z-20 overflow-hidden border-t border-white/10 bg-[#050810] py-16 text-slate-400">
+    <footer className="relative z-20 overflow-hidden border-t border-white/15 bg-[#081020] py-16 text-slate-300">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#38BDF8]/55 to-transparent"

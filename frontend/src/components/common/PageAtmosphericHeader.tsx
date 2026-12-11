@@ -18,7 +18,7 @@ export function PageAtmosphericHeader({
   actions,
 }: PageAtmosphericHeaderProps) {
   return (
-    <section className="relative overflow-hidden border-b border-white/10 bg-[#050810] pt-32 pb-16 sm:pt-36 sm:pb-20">
+    <section className="relative overflow-hidden border-b border-white/15 bg-[#0C172E] pt-32 pb-16 sm:pt-36 sm:pb-20">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(56,189,248,0.16),transparent_58%),radial-gradient(ellipse_at_bottom_left,rgba(245,158,11,0.08),transparent_50%)]"

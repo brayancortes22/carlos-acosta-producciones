@@ -8,23 +8,23 @@ export class LensAssembly {
   private readonly shutterBackdrop: THREE.Mesh;
 
   constructor() {
+    // Acabado Aluminio Grafito-Azulado de óptica cinema (cero negro plano)
     const barrelMat = new THREE.MeshStandardMaterial({
-      color: 0x0b1019,
-      metalness: 0.85,
-      roughness: 0.3,
+      color: 0x1e293b,
+      metalness: 0.78,
+      roughness: 0.28,
     });
     const trimMat = new THREE.MeshStandardMaterial({
-      color: 0x26354d,
-      metalness: 0.92,
-      roughness: 0.16,
+      color: 0x475569,
+      metalness: 0.88,
+      roughness: 0.18,
     });
     const flareMat = new THREE.MeshBasicMaterial({
       color: 0x38bdf8,
       transparent: true,
-      opacity: 0.85,
+      opacity: 0.9,
     });
 
-    // Barrilete exterior
     const outerBarrel = new THREE.Mesh(
       new THREE.CylinderGeometry(2.22, 2.4, 1.3, 72, 1, true),
       barrelMat,
@@ -33,19 +33,23 @@ export class LensAssembly {
     outerBarrel.position.z = -0.36;
     this.group.add(outerBarrel);
 
-    // Máscara del cuerpo del objetivo (permite ver la ciudad aérea en todo el Hero)
     const housingMask = new THREE.Mesh(
       new THREE.RingGeometry(1.94, 2.42, 80),
-      new THREE.MeshBasicMaterial({ color: 0x050810, side: THREE.DoubleSide }),
+      new THREE.MeshStandardMaterial({
+        color: 0x132038,
+        metalness: 0.7,
+        roughness: 0.3,
+        side: THREE.DoubleSide,
+      }),
     );
     housingMask.position.z = 0.22;
     this.group.add(housingMask);
 
-    // Velo óptico central que garantiza oscuridad total cuando el obturador está en 0%
+    // Velo de obturador inicial cuando el lente está cerrado
     this.shutterBackdrop = new THREE.Mesh(
       new THREE.CircleGeometry(1.95, 64),
       new THREE.MeshBasicMaterial({
-        color: 0x04060a,
+        color: 0x0a1222,
         transparent: true,
         opacity: 1,
       }),
@@ -53,7 +57,7 @@ export class LensAssembly {
     this.shutterBackdrop.position.z = 0.04;
     this.group.add(this.shutterBackdrop);
 
-    // Bisel frontal metálico
+    // Bisel metálico frontal
     const bezel = new THREE.Mesh(new THREE.TorusGeometry(2.08, 0.13, 24, 96), trimMat);
     bezel.position.z = 0.27;
     this.group.add(bezel);
@@ -62,9 +66,9 @@ export class LensAssembly {
     this.focusRing = new THREE.Mesh(
       new THREE.TorusGeometry(2.22, 0.075, 16, 80),
       new THREE.MeshStandardMaterial({
-        color: 0x1a2942,
-        metalness: 0.82,
-        roughness: 0.36,
+        color: 0x334155,
+        metalness: 0.8,
+        roughness: 0.34,
       }),
     );
     this.focusRing.position.z = 0.06;
@@ -75,12 +79,12 @@ export class LensAssembly {
     this.flareRing.position.z = 0.34;
     this.group.add(this.flareRing);
 
-    // 9 hojas mecánicas superpuestas que cierran herméticamente el centro en openness=0
+    // 9 hojas mecánicas del diafragma en acero azulado
     const bladeCount = 9;
     const bladeMat = new THREE.MeshStandardMaterial({
-      color: 0x0b1220,
-      metalness: 0.88,
-      roughness: 0.24,
+      color: 0x16243d,
+      metalness: 0.82,
+      roughness: 0.28,
       side: THREE.DoubleSide,
     });
 
@@ -123,7 +127,6 @@ export class LensAssembly {
     this.group.visible = true;
     const clampedOpen = THREE.MathUtils.clamp(options.openness, 0, 1);
 
-    // De cerrado hacia apertura total manteniendo vértices estrictamente dentro del barril
     for (let i = 0; i < this.bladePivots.length; i += 1) {
       const pivot = this.bladePivots[i];
       if (!pivot) continue;
@@ -151,11 +154,17 @@ export class LensAssembly {
 
     this.focusRing.rotation.z = options.time * 0.1 + options.heroExit * 1.2;
     const flareMat = this.flareRing.material as THREE.MeshBasicMaterial;
-    flareMat.opacity = THREE.MathUtils.lerp(0.88, 0.12, options.heroExit);
+    flareMat.opacity = THREE.MathUtils.lerp(0.88, 0.14, options.heroExit);
 
-    const baseScale = options.aspect < 0.9 ? 0.72 : 0.94;
-    const exitScale = THREE.MathUtils.lerp(baseScale, baseScale * 1.55, options.heroExit);
+    // En móvil escalar más compacto para no tapar el pie de texto
+    const isMobile = options.aspect < 0.85;
+    const baseScale = isMobile ? 0.6 : 0.94;
+    const exitScale = THREE.MathUtils.lerp(baseScale, baseScale * 1.48, options.heroExit);
     this.group.scale.setScalar(exitScale);
-    this.group.position.set(0, -0.05, THREE.MathUtils.lerp(-0.15, 3.8, options.heroExit));
+    this.group.position.set(
+      0,
+      isMobile ? 0.08 : -0.05,
+      THREE.MathUtils.lerp(-0.2, 3.8, options.heroExit),
+    );
   }
 }

@@ -75,7 +75,7 @@ export function StudioPreloaderOverlay({
       {bootVisible && (
         <div
           aria-hidden={fadingOut}
-          className={`fixed inset-0 z-[130] flex flex-col items-center justify-center gap-6 bg-[#04060A] transition-opacity duration-500 ${
+          className={`fixed inset-0 z-[130] flex flex-col items-center justify-center gap-6 bg-[#0A1222] transition-opacity duration-500 ${
             fadingOut ? 'pointer-events-none opacity-0' : 'opacity-100'
           }`}
         >

@@ -57,7 +57,7 @@ function StudioRouterShell() {
   const isHomeRoute = pathname === '/';
 
   return (
-    <div className="relative min-h-screen bg-[#04060A] text-[#F8FAFC]">
+    <div className="relative min-h-screen bg-[#0A1222] text-[#F8FAFC]">
       {!isAdminRoute && (
         <StudioPreloaderOverlay
           brandName={settings.brand_name}
@@ -85,6 +85,7 @@ function StudioRouterShell() {
               <HomePage
                 settings={settings}
                 services={services}
+                portfolio={portfolio}
                 activeDroneStep={activeFlightStep}
                 onFocusDroneStep={setOverrideDroneStep}
               />

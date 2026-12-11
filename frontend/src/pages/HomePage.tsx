@@ -2,11 +2,14 @@ import { ArrowRight, Calendar, Images, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { DroneServicesGuide } from '../components/DroneServicesGuide';
 import { HeroLensSection } from '../components/HeroLensSection';
-import type { ServiceItem, SiteSettings } from '../types/studio';
+import { StudioEquipmentShowcase } from '../components/home/StudioEquipmentShowcase';
+import { StudioMarqueeBanner } from '../components/home/StudioMarqueeBanner';
+import type { PortfolioItem, ServiceItem, SiteSettings } from '../types/studio';
 
 interface HomePageProps {
   settings: SiteSettings;
   services: ServiceItem[];
+  portfolio: PortfolioItem[];
   activeDroneStep: number;
   onFocusDroneStep: (index: number | null) => void;
 }
@@ -14,6 +17,7 @@ interface HomePageProps {
 export function HomePage({
   settings,
   services,
+  portfolio,
   activeDroneStep,
   onFocusDroneStep,
 }: HomePageProps) {
@@ -21,11 +25,15 @@ export function HomePage({
     <div className="relative">
       <HeroLensSection settings={settings} />
 
+      <StudioMarqueeBanner />
+
       <DroneServicesGuide
         services={services}
         activeStep={activeDroneStep}
         onFocusStep={onFocusDroneStep}
       />
+
+      <StudioEquipmentShowcase featuredItems={portfolio} />
 
       {/* Accesos curatoriales hacia las vistas dedicadas del estudio */}
       <section className="relative z-20 mx-auto max-w-7xl px-6 pb-24 pt-6">

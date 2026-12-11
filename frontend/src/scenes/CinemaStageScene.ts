@@ -56,12 +56,12 @@ export class CinemaStageScene {
     this.camera = new THREE.PerspectiveCamera(42, 1, 0.1, 45);
     this.camera.position.set(0, 0.05, 6.2);
 
-    const ambient = new THREE.AmbientLight(0xe0f2fe, 0.95);
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.5);
+    const ambient = new THREE.AmbientLight(0xe0f2fe, 1.25);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.7);
     keyLight.position.set(4, 5, 6);
-    const flareRim = new THREE.PointLight(0x38bdf8, 18, 22);
+    const flareRim = new THREE.PointLight(0x38bdf8, 20, 24);
     flareRim.position.set(1.5, 3.2, 3.4);
-    const cityAmber = new THREE.PointLight(0xf59e0b, 7, 16);
+    const cityAmber = new THREE.PointLight(0xfbbf24, 9, 18);
     cityAmber.position.set(-4.5, -2.5, 2);
 
     this.scene.add(ambient, keyLight, flareRim, cityAmber);
