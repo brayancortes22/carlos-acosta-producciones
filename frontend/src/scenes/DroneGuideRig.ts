@@ -10,11 +10,11 @@ interface Waypoint {
 // Ruta de vuelo guiada en lado OPUESTO libre a cada tarjeta zig-zag:
 // Station 0 (izq) -> Dron Der | Station 1 (der) -> Dron Izq | etc.
 const FLIGHT_WAYPOINTS: Waypoint[] = [
-  { x: 1.55, y: 0.65, z: 1.45, rotY: -0.62 },
-  { x: -1.55, y: 0.45, z: 1.55, rotY: 0.62 },
-  { x: 1.55, y: 0.25, z: 1.5, rotY: -0.62 },
-  { x: -1.55, y: 0.05, z: 1.55, rotY: 0.62 },
-  { x: 1.45, y: -0.15, z: 1.65, rotY: -0.52 },
+  { x: 1.28, y: 0.62, z: 1.45, rotY: -0.62 },
+  { x: -1.28, y: 0.45, z: 1.55, rotY: 0.62 },
+  { x: 1.28, y: 0.25, z: 1.5, rotY: -0.62 },
+  { x: -1.28, y: 0.05, z: 1.55, rotY: 0.62 },
+  { x: 1.25, y: -0.15, z: 1.65, rotY: -0.52 },
 ];
 
 export class DroneGuideRig {
@@ -154,7 +154,7 @@ export class DroneGuideRig {
 
     const isMobile = options.aspect < 0.9;
     const isHeroFlight = options.droneFocus <= 0.08;
-    const scale = isMobile ? 0.52 : isHeroFlight ? 0.64 : 0.78;
+    const scale = isMobile ? 0.5 : isHeroFlight ? 0.58 : 0.72;
     this.group.scale.setScalar(scale);
 
     let targetX: number;
@@ -164,8 +164,8 @@ export class DroneGuideRig {
 
     if (isHeroFlight) {
       // Vuelo de reconocimiento despejado en la esquina superior derecha tras abrir el lente
-      targetX = (isMobile ? 0.75 : 2.08) + Math.sin(options.time * 0.9) * 0.28;
-      targetY = (isMobile ? 1.52 : 1.24) + Math.cos(options.time * 1.4) * 0.12;
+      targetX = (isMobile ? 0.68 : 1.72) + Math.sin(options.time * 0.9) * 0.22;
+      targetY = (isMobile ? 1.48 : 1.22) + Math.cos(options.time * 1.4) * 0.12;
       targetZ = 1.05;
       targetRotY = -0.58 + Math.sin(options.time * 0.7) * 0.16;
     } else {

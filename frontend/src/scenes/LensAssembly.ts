@@ -33,9 +33,9 @@ export class LensAssembly {
     outerBarrel.position.z = -0.36;
     this.group.add(outerBarrel);
 
-    // Máscara del cuerpo del objetivo (permite ver el cielo aéreo nocturno alrededor del barril)
+    // Máscara del cuerpo del objetivo (permite ver la ciudad aérea en todo el Hero)
     const housingMask = new THREE.Mesh(
-      new THREE.RingGeometry(1.94, 2.38, 80),
+      new THREE.RingGeometry(1.94, 2.42, 80),
       new THREE.MeshBasicMaterial({ color: 0x050810, side: THREE.DoubleSide }),
     );
     housingMask.position.z = 0.22;
@@ -85,10 +85,10 @@ export class LensAssembly {
     });
 
     const bladeShape = new THREE.Shape();
-    bladeShape.moveTo(0, -0.15);
-    bladeShape.lineTo(1.95, 0.15);
-    bladeShape.lineTo(1.45, 1.38);
-    bladeShape.lineTo(-0.22, 0.82);
+    bladeShape.moveTo(0, -0.06);
+    bladeShape.lineTo(1.38, 0.16);
+    bladeShape.lineTo(1.2, 0.92);
+    bladeShape.lineTo(-0.14, 0.54);
     bladeShape.closePath();
 
     const bladeGeo = new THREE.ShapeGeometry(bladeShape);
@@ -123,17 +123,18 @@ export class LensAssembly {
     this.group.visible = true;
     const clampedOpen = THREE.MathUtils.clamp(options.openness, 0, 1);
 
-    // De totalmente cerrado (-0.36 radianes cruzando el centro) hasta abierto total (0.98)
+    // De cerrado hacia apertura total manteniendo vértices estrictamente dentro del barril
     for (let i = 0; i < this.bladePivots.length; i += 1) {
       const pivot = this.bladePivots[i];
       if (!pivot) continue;
       const baseAngle = (i / this.bladePivots.length) * Math.PI * 2;
-      const openSweep = THREE.MathUtils.lerp(-0.34, 0.98, clampedOpen);
+      const openSweep = THREE.MathUtils.lerp(-0.22, 0.84, clampedOpen);
       pivot.rotation.z = baseAngle + Math.PI * 0.62 - openSweep;
     }
 
     const backdropMat = this.shutterBackdrop.material as THREE.MeshBasicMaterial;
-    backdropMat.opacity = Math.max(0, 1 - clampedOpen * 2.1);
+    backdropMat.opacity = Math.max(0, 1 - clampedOpen * 1.6);
+    this.shutterBackdrop.scale.setScalar(Math.max(0.05, 1 - clampedOpen));
 
     this.group.rotation.y = THREE.MathUtils.damp(
       this.group.rotation.y,
