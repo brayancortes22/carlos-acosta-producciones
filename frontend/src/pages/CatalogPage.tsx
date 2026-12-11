@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Calendar, Film, Image as ImageIcon, Search } from 'lucide-react';
+import { Calendar, Film, Globe, Image as ImageIcon, LayoutGrid, Search } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { PhotoSphere3D } from '../components/catalog/PhotoSphere3D';
+import { PortfolioLightbox } from '../components/catalog/PortfolioLightbox';
 import { PageAtmosphericHeader } from '../components/common/PageAtmosphericHeader';
 import { PortfolioGallery } from '../components/PortfolioGallery';
 import {
@@ -30,6 +32,8 @@ export function CatalogPage({ items }: CatalogPageProps) {
   );
   const [mediaKind, setMediaKind] = useState<'all' | 'image' | 'video'>('all');
   const [query, setQuery] = useState('');
+  const [viewMode, setViewMode] = useState<'grid' | 'sphere'>('grid');
+  const [selectedItem, setSelectedItem] = useState<PortfolioItem | null>(null);
 
   useEffect(() => {
     const paramCat = searchParams.get('cat') as ServiceCategory | 'all' | null;
@@ -66,23 +70,41 @@ export function CatalogPage({ items }: CatalogPageProps) {
     <div className="min-h-screen">
       <PageAtmosphericHeader
         stageNumber="01"
-        eyebrow="C.A Producciones · Galería Optimizada"
+        eyebrow="C.A Producciones · Galería & Esfera 3D"
         title="Catálogo de"
         accentWord="Fotos & Cine 4K"
         subtitle="Archivo visual curado de fotografía profesional, tomas aéreas con drones y campañas audiovisuales optimizadas en WebP y MP4 FastStart."
         actions={
-          <Link
-            to="/agendar"
-            className="inline-flex items-center gap-2 rounded-full bg-[#38BDF8] px-6 py-3 text-xs font-semibold uppercase tracking-wider text-[#04060A] transition hover:bg-[#7DD3FC]"
-          >
-            <Calendar className="h-4 w-4" />
-            Cotizar una producción similar
-          </Link>
+          <>
+            <button
+              type="button"
+              onClick={() => setViewMode(viewMode === 'sphere' ? 'grid' : 'sphere')}
+              className="specular-glass inline-flex items-center gap-2 rounded-full px-6 py-3 text-xs font-semibold uppercase tracking-wider text-white transition hover:border-[#38BDF8]"
+            >
+              {viewMode === 'sphere' ? (
+                <>
+                  <LayoutGrid className="h-4 w-4 text-[#38BDF8]" />
+                  Cambiar a Cuadrícula
+                </>
+              ) : (
+                <>
+                  <Globe className="h-4 w-4 text-[#38BDF8]" />
+                  Explorar en Esfera 3D
+                </>
+              )}
+            </button>
+            <Link
+              to="/agendar"
+              className="inline-flex items-center gap-2 rounded-full bg-[#38BDF8] px-6 py-3 text-xs font-semibold uppercase tracking-wider text-[#04060A] transition hover:bg-[#7DD3FC]"
+            >
+              <Calendar className="h-4 w-4" />
+              Cotizar una producción similar
+            </Link>
+          </>
         }
       />
 
       <section className="relative z-20 mx-auto max-w-7xl px-6 py-12">
-        {/* Barra de búsqueda y filtro rápido */}
         <div className="curatorial-card mb-10 space-y-5 rounded-2xl p-5 sm:p-6">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <label className="relative flex-1">
@@ -99,6 +121,27 @@ export function CatalogPage({ items }: CatalogPageProps) {
             </label>
 
             <div className="flex flex-wrap items-center gap-2">
+              <div className="mr-2 flex items-center rounded-full border border-white/15 bg-[#04060A]/70 p-1">
+                <button
+                  type="button"
+                  onClick={() => setViewMode('grid')}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ${
+                    viewMode === 'grid' ? 'bg-[#38BDF8] text-[#04060A]' : 'text-slate-300'
+                  }`}
+                >
+                  <LayoutGrid className="h-3.5 w-3.5" /> Cuadrícula
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('sphere')}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ${
+                    viewMode === 'sphere' ? 'bg-[#38BDF8] text-[#04060A]' : 'text-slate-300'
+                  }`}
+                >
+                  <Globe className="h-3.5 w-3.5" /> Esfera 3D
+                </button>
+              </div>
+
               {(
                 [
                   ['all', 'Todo', null],
@@ -150,8 +193,22 @@ export function CatalogPage({ items }: CatalogPageProps) {
           </div>
         </div>
 
-        <PortfolioGallery items={filtered} hideHeader />
+        {viewMode === 'sphere' ? (
+          <PhotoSphere3D items={filtered} onSelectItem={setSelectedItem} />
+        ) : (
+          <PortfolioGallery
+            items={filtered}
+            hideHeader
+            onSelectExternal={setSelectedItem}
+          />
+        )}
       </section>
+
+      <PortfolioLightbox
+        items={filtered}
+        activeItem={selectedItem}
+        onSelect={setSelectedItem}
+      />
     </div>
   );
 }

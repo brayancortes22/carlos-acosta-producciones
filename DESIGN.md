@@ -13,6 +13,7 @@
 
 ## Escenografía 3D y Composición Multicapa
 1. **Contexto único WebGL (`CinemaStageCanvas`):** Un solo `<canvas>` fijo (`dpr <= 1.75`, `ResizeObserver`, pausa automática con `IntersectionObserver` y `document.hidden`, manejo `webglcontextlost`, fallback estático 2D y `ThreeErrorBoundary`).
-2. **Hero Lente Iris 3D (`LensAssembly`):** Objetivo cinematográfico con 9 hojas mecánicas animadas que abren el diafragma sobre la toma nocturna aérea (`aerial-night-plate.webp`).
-3. **Dron Guía por Scroll (`DroneGuideRig`):** Dron cinema/cinewhoop articulado con rotores giratorios y gimbal 3-ejes que acompaña las 5 disciplinas del estudio al desplazarse.
-4. **Retrato Multicapa Nano Banana (`FounderZDepthSection`):** Composición parallax de profundidad separando `aerial-night-plate.webp` (Capa 0) y `carlos-drone-cutout.webp` (Capa 1), respetando `prefers-reduced-motion`.
+2. **Preloader + Apertura de Lente 3D (`StudioPreloaderOverlay` + `LensAssembly`):** Cortina con el logotipo oficial hasta completar la carga inicial, seguida de la apertura de las 9 hojas del diafragma sobre el paisaje aéreo nocturno.
+3. **Dron Guía en Vuelo (`DroneGuideRig`):** Dron cinema/cinewhoop Pearl Titanium volando en trayectoria alternada izquierda/derecha junto a las estaciones explicativas del Inicio (`/`).
+4. **Esfera 3D Fibonacci y Lightbox Técnico (`/catalogo` — `PhotoSphere3D` + `PortfolioLightbox`):** Vista alternable entre Cuadrícula y Esfera 3D interactiva 360° con origen compartido `0×0`, titular central contrarrotado, atenuación por profundidad (`rgba(4,6,10,d)`) y panel modal dividido con ficha técnica WebP/MP4.
+5. **Retrato Multicapa Nano Banana (`/quienes-somos` — `FounderZDepthSection`):** Composición parallax de profundidad separando `aerial-night-plate.webp` (Capa 0) y `carlos-drone-cutout.webp` (Capa 1), respetando `prefers-reduced-motion`.

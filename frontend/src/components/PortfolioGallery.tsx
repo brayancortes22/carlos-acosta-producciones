@@ -1,15 +1,17 @@
 import { useState } from 'react';
-import { Expand, Film, Image as ImageIcon, Play, X } from 'lucide-react';
+import { Expand, Film, Image as ImageIcon, Play } from 'lucide-react';
 import {
   CATEGORY_LABELS,
   type PortfolioItem,
   type ServiceCategory,
 } from '../types/studio';
 import { formatBytesCompact } from '../utils/format';
+import { PortfolioLightbox } from './catalog/PortfolioLightbox';
 
 interface PortfolioGalleryProps {
   items: PortfolioItem[];
   hideHeader?: boolean;
+  onSelectExternal?: (item: PortfolioItem) => void;
 }
 
 const FILTER_OPTIONS: Array<ServiceCategory | 'all'> = [
@@ -21,7 +23,11 @@ const FILTER_OPTIONS: Array<ServiceCategory | 'all'> = [
   'marketing',
 ];
 
-export function PortfolioGallery({ items, hideHeader = false }: PortfolioGalleryProps) {
+export function PortfolioGallery({
+  items,
+  hideHeader = false,
+  onSelectExternal,
+}: PortfolioGalleryProps) {
   const [selectedCategory, setSelectedCategory] = useState<ServiceCategory | 'all'>('all');
   const [activeItem, setActiveItem] = useState<PortfolioItem | null>(null);
 
@@ -30,8 +36,19 @@ export function PortfolioGallery({ items, hideHeader = false }: PortfolioGallery
       ? items
       : items.filter((item) => item.category === selectedCategory);
 
+  const handleOpen = (item: PortfolioItem) => {
+    if (onSelectExternal) {
+      onSelectExternal(item);
+      return;
+    }
+    setActiveItem(item);
+  };
+
   return (
-    <section id="portafolio" className={hideHeader ? 'relative z-20' : 'relative z-20 mx-auto max-w-7xl px-6 py-20'}>
+    <section
+      id="portafolio"
+      className={hideHeader ? 'relative z-20' : 'relative z-20 mx-auto max-w-7xl px-6 py-20'}
+    >
       {!hideHeader && (
         <div className="mb-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
@@ -86,7 +103,7 @@ export function PortfolioGallery({ items, hideHeader = false }: PortfolioGallery
               <button
                 key={item.id}
                 type="button"
-                onClick={() => setActiveItem(item)}
+                onClick={() => handleOpen(item)}
                 className="curatorial-card group overflow-hidden rounded-2xl text-left"
               >
                 <div className="relative aspect-video w-full overflow-hidden bg-[#060910]">
@@ -140,60 +157,12 @@ export function PortfolioGallery({ items, hideHeader = false }: PortfolioGallery
         </div>
       )}
 
-      {activeItem && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={activeItem.title}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md"
-          onClick={() => setActiveItem(null)}
-        >
-          <div
-            className="specular-glass relative w-full max-w-4xl overflow-hidden rounded-2xl p-4 sm:p-6"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="mb-4 flex items-start justify-between gap-4">
-              <div>
-                <span className="font-tech text-xs uppercase tracking-widest text-[#38BDF8]">
-                  {CATEGORY_LABELS[activeItem.category]}
-                </span>
-                <h3 className="font-display text-xl font-bold text-white">{activeItem.title}</h3>
-              </div>
-              <button
-                type="button"
-                aria-label="Cerrar vista previa"
-                onClick={() => setActiveItem(null)}
-                className="rounded-lg border border-white/15 p-2 text-slate-300 hover:text-white"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <div className="overflow-hidden rounded-xl bg-black">
-              {activeItem.mediaType === 'video' ? (
-                <video
-                  src={activeItem.fileUrl}
-                  poster={activeItem.posterUrl ?? undefined}
-                  controls
-                  autoPlay
-                  playsInline
-                  preload="metadata"
-                  className="max-h-[70vh] w-full object-contain"
-                />
-              ) : (
-                <img
-                  src={activeItem.fileUrl}
-                  alt={activeItem.title}
-                  className="max-h-[70vh] w-full object-contain"
-                />
-              )}
-            </div>
-
-            {activeItem.caption && (
-              <p className="mt-4 text-sm text-slate-300">{activeItem.caption}</p>
-            )}
-          </div>
-        </div>
+      {!onSelectExternal && (
+        <PortfolioLightbox
+          items={visibleItems}
+          activeItem={activeItem}
+          onSelect={setActiveItem}
+        />
       )}
     </section>
   );
