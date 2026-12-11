@@ -7,12 +7,13 @@ interface Waypoint {
   rotY: number;
 }
 
+// Estación 0 (card izq) -> dron vuela centrado en la ventana derecha (+1.28); Estación 1 -> (-1.28)
 const FLIGHT_WAYPOINTS: Waypoint[] = [
-  { x: 1.28, y: 0.62, z: 1.45, rotY: -0.62 },
-  { x: -1.28, y: 0.45, z: 1.55, rotY: 0.62 },
-  { x: 1.28, y: 0.25, z: 1.5, rotY: -0.62 },
-  { x: -1.28, y: 0.05, z: 1.55, rotY: 0.62 },
-  { x: 1.25, y: -0.15, z: 1.65, rotY: -0.52 },
+  { x: 1.28, y: 0.22, z: 1.5, rotY: -0.58 },
+  { x: -1.28, y: 0.16, z: 1.55, rotY: 0.58 },
+  { x: 1.28, y: 0.12, z: 1.5, rotY: -0.58 },
+  { x: -1.28, y: 0.08, z: 1.55, rotY: 0.58 },
+  { x: 1.28, y: 0.04, z: 1.6, rotY: -0.54 },
 ];
 
 export class DroneGuideRig {
@@ -146,18 +147,14 @@ export class DroneGuideRig {
     const heroReady = options.heroOpenProgress > 0.86;
     const isHeroFlight = options.droneFocus <= 0.08;
 
-    // En móvil evitamos mostrar el dron cortado detrás de textos del Hero; vuela centrado en su pasillo de Servicios
-    const showOnHero = !isMobile || options.heroExit < 0.25;
-    const active =
-      options.visibleOnRoute &&
-      heroReady &&
-      showOnHero &&
-      (options.droneFocus > 0.05 || options.heroExit < 0.72);
+    const heroActive = isHeroFlight && (!isMobile || options.heroExit < 0.25) && options.heroExit < 0.72;
+    const tourActive = options.droneFocus > 0.05;
+    const active = options.visibleOnRoute && heroReady && (heroActive || tourActive);
 
     this.group.visible = active;
     if (!active) return;
 
-    const scale = isMobile ? (isHeroFlight ? 0.36 : 0.44) : isHeroFlight ? 0.58 : 0.72;
+    const scale = isMobile ? (isHeroFlight ? 0.36 : 0.31) : isHeroFlight ? 0.58 : 0.72;
     this.group.scale.setScalar(scale);
 
     let targetX: number;
@@ -167,34 +164,34 @@ export class DroneGuideRig {
 
     if (isHeroFlight) {
       targetX = isMobile ? Math.sin(options.time * 0.9) * 0.15 : 1.72 + Math.sin(options.time * 0.9) * 0.22;
-      targetY = (isMobile ? 1.58 : 1.22) + Math.cos(options.time * 1.4) * 0.08;
+      targetY = (isMobile ? 1.56 : 1.22) + Math.cos(options.time * 1.4) * 0.08;
       targetZ = isMobile ? 0.65 : 1.05;
       targetRotY = isMobile ? Math.sin(options.time * 0.6) * 0.24 : -0.58 + Math.sin(options.time * 0.7) * 0.16;
     } else if (isMobile) {
-      // En 390px vuela centrado ARRIBA sobre el pasillo libre superior (y=1.54), nunca detrás del texto de tarjetas
-      const swing = options.droneStep % 2 === 0 ? 0.26 : -0.26;
-      targetX = swing + Math.sin(options.time * 1.0) * 0.14;
-      targetY = 1.54 + Math.cos(options.time * 1.5) * 0.06;
-      targetZ = 1.15;
-      targetRotY = swing * -1.2;
+      // Vuelo centrado en la bahía libre del radar sticky superior sin cubrir el rótulo inferior
+      const swing = options.droneStep % 2 === 0 ? 0.14 : -0.14;
+      targetX = swing + Math.sin(options.time * 1.1) * 0.11;
+      targetY = 1.50 + Math.cos(options.time * 1.6) * 0.035;
+      targetZ = 0.85;
+      targetRotY = swing * -1.4 + Math.sin(options.time * 0.8) * 0.15;
     } else {
       const idx = THREE.MathUtils.clamp(options.droneStep, 0, FLIGHT_WAYPOINTS.length - 1);
       const wp = FLIGHT_WAYPOINTS[idx]!;
-      targetX = wp.x + Math.sin(options.time * 1.15) * 0.22;
-      targetY = wp.y + Math.cos(options.time * 1.7) * 0.12;
+      targetX = wp.x + Math.sin(options.time * 1.15) * 0.18;
+      targetY = wp.y + Math.cos(options.time * 1.7) * 0.1;
       targetZ = wp.z;
       targetRotY = wp.rotY;
     }
 
     if (!isMobile) {
-      targetX += options.pointerX * 0.26;
-      targetY += options.pointerY * 0.16;
+      targetX += options.pointerX * 0.22;
+      targetY += options.pointerY * 0.14;
     }
 
     const prevX = this.group.position.x;
-    this.group.position.x = THREE.MathUtils.damp(this.group.position.x, targetX, 4.2, 0.016);
-    this.group.position.y = THREE.MathUtils.damp(this.group.position.y, targetY, 4.2, 0.016);
-    this.group.position.z = THREE.MathUtils.damp(this.group.position.z, targetZ, 4.2, 0.016);
+    this.group.position.x = THREE.MathUtils.damp(this.group.position.x, targetX, 4.4, 0.016);
+    this.group.position.y = THREE.MathUtils.damp(this.group.position.y, targetY, 4.4, 0.016);
+    this.group.position.z = THREE.MathUtils.damp(this.group.position.z, targetZ, 4.4, 0.016);
 
     const velocityX = targetX - prevX;
     const bankZ = THREE.MathUtils.clamp(-velocityX * 0.18, -0.32, 0.32);
@@ -207,14 +204,14 @@ export class DroneGuideRig {
     );
     this.group.rotation.x = THREE.MathUtils.damp(
       this.group.rotation.x,
-      0.22 - (isMobile ? 0 : options.pointerY * 0.12),
+      (isMobile && !isHeroFlight ? 0.32 : 0.22) - (isMobile ? 0 : options.pointerY * 0.12),
       4.5,
       0.016,
     );
     this.group.rotation.z = THREE.MathUtils.damp(this.group.rotation.z, bankZ, 5, 0.016);
 
     this.gimbalCam.rotation.y = isMobile ? 0 : options.pointerX * 0.26;
-    this.gimbalCam.rotation.x = isMobile ? -0.15 : -options.pointerY * 0.18;
+    this.gimbalCam.rotation.x = isMobile ? -0.22 : -options.pointerY * 0.18;
 
     for (let i = 0; i < this.rotors.length; i += 1) {
       const rotor = this.rotors[i];

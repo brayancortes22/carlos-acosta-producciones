@@ -14,6 +14,6 @@
 ## Escenografía 3D y Composición Multicapa
 1. **Contexto único WebGL (`CinemaStageCanvas`):** Un solo `<canvas>` fijo (`dpr <= 1.75`, `ResizeObserver`, pausa automática con `IntersectionObserver` y `document.hidden`, manejo `webglcontextlost`, fallback estático 2D y `ThreeErrorBoundary`).
 2. **Preloader + Apertura de Lente 3D (`StudioPreloaderOverlay` + `LensAssembly`):** Cortina con el logotipo oficial hasta completar la carga inicial, seguida de la apertura de las 9 hojas del diafragma sobre el paisaje aéreo nocturno.
-3. **Dron Guía en Vuelo (`DroneGuideRig`):** Dron cinema/cinewhoop Pearl Titanium volando en trayectoria alternada izquierda/derecha junto a las estaciones explicativas del Inicio (`/`).
+3. **Dron Guía en Vuelo (`DroneGuideRig` + `DroneStationStage`):** En escritorio (`1440px`), el dron vuela por delante de escenarios visuales temáticos alternados para evitar huecos vacíos; en móvil (`390px`), acompaña todo el scroll desde una cabina superior radar `sticky`.
 4. **Esfera 3D Fibonacci y Lightbox Técnico (`/catalogo` — `PhotoSphere3D` + `PortfolioLightbox`):** Vista alternable entre Cuadrícula y Esfera 3D interactiva 360° con origen compartido `0×0`, titular central contrarrotado, atenuación por profundidad (`rgba(4,6,10,d)`) y panel modal dividido con ficha técnica WebP/MP4.
 5. **Retrato Multicapa Nano Banana (`/quienes-somos` — `FounderZDepthSection`):** Composición parallax de profundidad separando `aerial-night-plate.webp` (Capa 0) y `carlos-drone-cutout.webp` (Capa 1), respetando `prefers-reduced-motion`.

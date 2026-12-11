@@ -3,7 +3,7 @@
 Plataforma audiovisual integral para **Carlos Acosta Producciones (`C.A PRODUCCIONES`)** diseñada para mostrar producciones de drones FPV/cinema, fotografía profesional, publicidad, eventos y marketing digital, con CMS integrado, compresión automática a formatos web livianos y agenda anti-choques.
 
 ## Arquitectura y Reglas de Producción
-- **Frontend (`React 19 + TypeScript + Vite + Tailwind CSS v4 + Three.js`):** Escena 3D de contexto único (Lente con diafragma animado en el Hero + Dron guía en servicios), retrato Nano Banana multi-capa y panel `/admin` protegido mediante *Hard Route Gating*.
+- **Frontend (`React 19 + TypeScript + Vite + Tailwind CSS v4 + Three.js`):** Escena 3D de contexto único (Lente con diafragma animado en el Hero + Dron guía sobre escenarios temáticos `DroneStationStage` con utilería WebP transparente y cabina radar `sticky` en móvil), catálogo en esfera 3D Fibonacci, retrato Nano Banana multi-capa y panel `/admin` protegido mediante *Hard Route Gating*.
 - **Backend (`Node 24 + Express + SQLite nativo + Sharp + FFmpeg`):**
   - Transcodificación automática al subir desde `/admin`: imágenes pesadas -> `.webp` (`<=1600px`), videos pesados -> `.mp4` H.264 `faststart` (`<=1080p`) + póster `.webp`, eliminando los temporales originales pesados de forma inmediata.
   - Agenda transaccional (`BEGIN IMMEDIATE` + índice único en `(event_date, time_slot)` activo) que impide reservas simultáneas o cruzadas con jornada completa.

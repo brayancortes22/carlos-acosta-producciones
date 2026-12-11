@@ -2,6 +2,7 @@ import { Camera, Clapperboard, Compass, Megaphone, Navigation, Sparkles } from '
 import { Link } from 'react-router-dom';
 import type { ServiceCategory, ServiceItem } from '../types/studio';
 import { formatCopPrice } from '../utils/format';
+import { DroneStationStage } from './home/DroneStationStage';
 
 interface DroneServicesGuideProps {
   services: ServiceItem[];
@@ -24,12 +25,13 @@ export function DroneServicesGuide({
 }: DroneServicesGuideProps) {
   const currentService = services[activeStep] ?? services[0];
 
+  // Sin z-index en el <section> contenedor para que DroneStationStage (z-[5]) viva debajo del canvas 3D (z-10)
   return (
     <section
       id="servicios-dron"
-      className="relative z-20 mx-auto max-w-7xl px-5 py-16 sm:px-6 sm:py-24"
+      className="relative mx-auto max-w-7xl px-5 py-14 sm:px-6 sm:py-24"
     >
-      <div className="mb-10 flex flex-col gap-6 lg:mb-14 lg:flex-row lg:items-end lg:justify-between">
+      <div className="relative z-20 mb-10 flex flex-col gap-6 lg:mb-14 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-2xl">
           <p className="font-tech inline-flex items-center gap-2 text-xs uppercase tracking-[0.22em] text-[#38BDF8]">
             <Navigation className="h-3.5 w-3.5" />
@@ -73,12 +75,19 @@ export function DroneServicesGuide({
         </div>
       </div>
 
-      {/* Reserva de pasillo aéreo superior limpio en móvil (evita choque Dron vs Título) */}
-      <div className="mb-8 h-20 rounded-2xl border border-sky-400/15 bg-sky-500/5 px-4 py-3 lg:mb-10 lg:h-auto lg:border-0 lg:bg-transparent lg:p-0">
+      {/* Cabina Radar Sticky Móvil: z-[8] con fondo opaco tapa tarjetas z-[6] al deslizar mientras el Dron 3D (z-10) vuela delante */}
+      <div className="pointer-events-none sticky top-[68px] z-[8] mb-8 flex h-[126px] flex-col justify-end rounded-2xl border border-sky-400/35 bg-[#091326] px-4 pb-3 shadow-[0_12px_32px_rgba(4,10,24,0.75)] lg:hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-6 top-2 flex items-center justify-between text-[9px] font-tech tracking-[0.2em] text-sky-300/70"
+        >
+          <span>RADAR EN VUELO · DRON 3D ACTIVO</span>
+          <span>FPV TRACK</span>
+        </div>
         {currentService && (
-          <div className="font-tech flex items-center gap-2.5 text-xs text-[#7DD3FC]">
+          <div className="font-tech flex items-center gap-2 text-[11px] text-[#7DD3FC]">
             <span className="inline-block h-2 w-2 shrink-0 animate-pulse rounded-full bg-[#38BDF8]" />
-            <span>
+            <span className="truncate">
               ESTACIÓN 0{activeStep + 1}/0{services.length}:{' '}
               <strong className="text-white">{currentService.name}</strong>
             </span>
@@ -102,12 +111,13 @@ export function DroneServicesGuide({
               id={`flight-station-${index}`}
               onMouseEnter={() => onFocusStep(index)}
               onMouseLeave={() => onFocusStep(null)}
-              className={`flex ${isRightAligned ? 'lg:justify-end' : 'lg:justify-start'}`}
+              className="scroll-mt-52 grid grid-cols-1 items-center gap-8 lg:scroll-mt-24 lg:grid-cols-12 lg:gap-10"
             >
+              {/* Columna de Tarjeta Descriptiva (debajo de radar en móvil, z-20 en desktop) */}
               <article
-                className={`curatorial-card card-glow-mesh w-full max-w-xl rounded-3xl p-6 sm:p-8 ${
-                  active ? 'border-[#38BDF8]/75 shadow-[0_0_45px_rgba(56,189,248,0.2)]' : ''
-                }`}
+                className={`curatorial-card card-glow-mesh relative z-[6] lg:z-20 rounded-3xl p-6 sm:p-8 lg:col-span-6 ${
+                  isRightAligned ? 'lg:order-2' : 'lg:order-1'
+                } ${active ? 'border-[#38BDF8]/75 shadow-[0_0_45px_rgba(56,189,248,0.2)]' : ''}`}
               >
                 <div className="mb-4 flex items-center justify-between gap-3">
                   <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#38BDF8]/40 bg-[#38BDF8]/15 text-[#7DD3FC]">
@@ -156,6 +166,15 @@ export function DroneServicesGuide({
                   </div>
                 </div>
               </article>
+
+              {/* Columna Escenográfica Opuesta (z-[5] detrás del Dron 3D que vuela en z-10) */}
+              <div className={`lg:col-span-6 ${isRightAligned ? 'lg:order-1' : 'lg:order-2'}`}>
+                <DroneStationStage
+                  category={service.category}
+                  index={index}
+                  active={active}
+                />
+              </div>
             </div>
           );
         })}
