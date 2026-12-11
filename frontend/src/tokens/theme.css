@@ -1,0 +1,95 @@
+:root {
+  --bg-canvas: #04060a;
+  --bg-surface: #0a101b;
+  --bg-surface-strong: rgba(11, 17, 29, 0.84);
+  --ink-primary: #f8fafc;
+  --ink-secondary: #cbd5e1;
+  --ink-muted: #94a3b8;
+  --accent-flare: #38bdf8;
+  --accent-amber: #f59e0b;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-flare: rgba(56, 189, 248, 0.35);
+  --ease-cinematic: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --font-display: 'Syne', 'Inter', system-ui, sans-serif;
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+  scroll-behavior: smooth;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+}
+
+.font-tech {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.specular-glass {
+  background: rgba(8, 13, 22, 0.72);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-subtle);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    0 20px 50px rgba(0, 0, 0, 0.55);
+}
+
+.curatorial-card {
+  position: relative;
+  background: linear-gradient(160deg, rgba(14, 21, 35, 0.82) 0%, rgba(7, 10, 17, 0.92) 100%);
+  border: 1px solid var(--border-subtle);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition:
+    transform 0.45s var(--ease-cinematic),
+    border-color 0.35s ease,
+    box-shadow 0.45s var(--ease-cinematic);
+}
+
+.curatorial-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-flare);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 24px 60px rgba(2, 12, 27, 0.75);
+}
+
+.card-glow-mesh {
+  background:
+    radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.14), transparent 46%),
+    radial-gradient(circle at 86% 85%, rgba(245, 158, 11, 0.08), transparent 45%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body {
+    scroll-behavior: auto;
+  }
+
+  .curatorial-card {
+    transition: none;
+  }
+
+  .curatorial-card:hover {
+    transform: none;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-flare);
+  outline-offset: 2px;
+}

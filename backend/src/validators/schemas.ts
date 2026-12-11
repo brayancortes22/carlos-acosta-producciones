@@ -1,0 +1,74 @@
+import { z } from 'zod';
+
+const categories = ['drone', 'fotografia', 'video', 'eventos', 'marketing'] as const;
+const timeSlots = ['manana', 'tarde', 'noche', 'jornada'] as const;
+const appointmentStatuses = ['pendiente', 'confirmada', 'completada', 'cancelada'] as const;
+
+export const loginSchema = z.object({
+  email: z.string().trim().email('Correo electrónico inválido').max(160),
+  password: z.string().min(6, 'Contraseña demasiado corta').max(128),
+});
+
+export const serviceUpdateSchema = z.object({
+  name: z.string().trim().min(3).max(120).optional(),
+  summary: z.string().trim().min(5).max(260).optional(),
+  description: z.string().trim().min(10).max(2000).optional(),
+  priceCop: z.number().int().min(0).max(500_000_000).nullable().optional(),
+  showPrice: z.boolean().optional(),
+  priceLabel: z.string().trim().min(1).max(80).optional(),
+  durationHint: z.string().trim().max(160).optional(),
+  deliverables: z.array(z.string().trim().min(2).max(200)).max(10).optional(),
+  active: z.boolean().optional(),
+});
+
+export const createPortfolioMetaSchema = z.object({
+  title: z.string().trim().min(3, 'Título requerido').max(140),
+  caption: z.string().trim().max(600).default(''),
+  category: z.enum(categories),
+  featured: z
+    .union([z.boolean(), z.enum(['true', 'false', '1', '0'])])
+    .optional()
+    .transform((v) => v === true || v === 'true' || v === '1'),
+  published: z
+    .union([z.boolean(), z.enum(['true', 'false', '1', '0'])])
+    .optional()
+    .transform((v) => (v === undefined ? true : v === true || v === 'true' || v === '1')),
+});
+
+export const updatePortfolioSchema = z.object({
+  title: z.string().trim().min(3).max(140).optional(),
+  caption: z.string().trim().max(600).optional(),
+  category: z.enum(categories).optional(),
+  featured: z.boolean().optional(),
+  published: z.boolean().optional(),
+});
+
+export const createAppointmentSchema = z.object({
+  clientName: z.string().trim().min(2, 'Nombre requerido').max(120),
+  clientEmail: z.string().trim().email('Correo inválido').max(160),
+  clientPhone: z.string().trim().min(7, 'Teléfono o WhatsApp inválido').max(30),
+  companyName: z.string().trim().max(120).optional().nullable(),
+  serviceSlug: z.string().trim().min(2).max(80),
+  eventDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Formato de fecha esperado YYYY-MM-DD'),
+  timeSlot: z.enum(timeSlots),
+  locationCity: z.string().trim().min(2, 'Ciudad o locación requerida').max(120),
+  budgetRange: z.string().trim().max(80).optional().nullable(),
+  notes: z.string().trim().max(1200).optional().nullable(),
+  consentAccepted: z.literal(true, {
+    errorMap: () => ({
+      message: 'Debes aceptar la Política de Tratamiento de Datos (Ley 1581 de 2012).',
+    }),
+  }),
+  website_url: z.string().optional(),
+});
+
+export const updateAppointmentStatusSchema = z.object({
+  status: z.enum(appointmentStatuses),
+});
+
+export const updateSettingsSchema = z.record(
+  z.string().trim().min(1).max(60),
+  z.string().trim().max(2000),
+);

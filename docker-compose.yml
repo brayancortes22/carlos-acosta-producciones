@@ -1,0 +1,16 @@
+services:
+  web:
+    build: .
+    container_name: carlos-acosta-producciones
+    restart: unless-stopped
+    ports:
+      - "4000:4000"
+    env_file:
+      - .env
+    volumes:
+      - ca_data:/app/backend/data
+      - ca_uploads:/app/backend/uploads
+
+volumes:
+  ca_data:
+  ca_uploads:

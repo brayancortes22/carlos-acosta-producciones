@@ -1,0 +1,171 @@
+import * as THREE from 'three';
+import type { PointerCoords } from '../hooks/usePointerParallax';
+import type { ScrollStateRef } from '../hooks/useScrollStage';
+import { DroneGuideRig } from './DroneGuideRig';
+import { LensAssembly } from './LensAssembly';
+
+export class CinemaStageScene {
+  private readonly renderer: THREE.WebGLRenderer;
+  private readonly scene = new THREE.Scene();
+  private readonly camera: THREE.PerspectiveCamera;
+  private readonly lens = new LensAssembly();
+  private readonly drone = new DroneGuideRig();
+  private readonly bokehPoints: THREE.Points;
+  private readonly startTime = performance.now();
+
+  private rafId = 0;
+  private isVisible = true;
+  private isDisposed = false;
+  private readonly scrollRef: React.MutableRefObject<ScrollStateRef>;
+  private readonly pointerRef: React.MutableRefObject<PointerCoords>;
+  private readonly onContextLost: () => void;
+
+  constructor(options: {
+    canvas: HTMLCanvasElement;
+    scrollRef: React.MutableRefObject<ScrollStateRef>;
+    pointerRef: React.MutableRefObject<PointerCoords>;
+    onContextLost: () => void;
+  }) {
+    this.scrollRef = options.scrollRef;
+    this.pointerRef = options.pointerRef;
+    this.onContextLost = options.onContextLost;
+
+    this.renderer = new THREE.WebGLRenderer({
+      canvas: options.canvas,
+      antialias: true,
+      alpha: true,
+      powerPreference: 'high-performance',
+    });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.2;
+
+    this.camera = new THREE.PerspectiveCamera(42, 1, 0.1, 45);
+    this.camera.position.set(0, 0.05, 6.2);
+
+    const ambient = new THREE.AmbientLight(0xe0f2fe, 0.9);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.4);
+    keyLight.position.set(4, 5, 6);
+    const flareRim = new THREE.PointLight(0x38bdf8, 16, 20);
+    flareRim.position.set(1.5, 3.2, 3.4);
+    const cityAmber = new THREE.PointLight(0xf59e0b, 7, 16);
+    cityAmber.position.set(-4.5, -2.5, 2);
+
+    this.scene.add(ambient, keyLight, flareRim, cityAmber);
+    this.scene.add(this.lens.group, this.drone.group);
+
+    const count = 90;
+    const positions = new Float32Array(count * 3);
+    for (let i = 0; i < count; i += 1) {
+      positions[i * 3] = (Math.random() - 0.5) * 14;
+      positions[i * 3 + 1] = (Math.random() - 0.5) * 9;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 7 - 2;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    const mat = new THREE.PointsMaterial({
+      color: 0x7dd3fc,
+      size: 0.045,
+      transparent: true,
+      opacity: 0.34,
+    });
+    this.bokehPoints = new THREE.Points(geo, mat);
+    this.scene.add(this.bokehPoints);
+
+    options.canvas.addEventListener('webglcontextlost', this.handleContextLost);
+    this.resize(
+      options.canvas.clientWidth || window.innerWidth,
+      options.canvas.clientHeight || window.innerHeight,
+    );
+    this.startLoop();
+  }
+
+  private readonly handleContextLost = (event: Event) => {
+    event.preventDefault();
+    this.stopLoop();
+    this.onContextLost();
+  };
+
+  setVisible(visible: boolean): void {
+    this.isVisible = visible;
+    if (visible && !this.isDisposed && !this.rafId) {
+      this.startLoop();
+    } else if (!visible) {
+      this.stopLoop();
+    }
+  }
+
+  resize(width: number, height: number): void {
+    if (width <= 0 || height <= 0 || this.isDisposed) return;
+    this.camera.aspect = width / height;
+    this.camera.updateProjectionMatrix();
+    this.renderer.setSize(width, height, false);
+  }
+
+  private startLoop(): void {
+    if (this.rafId || this.isDisposed) return;
+    const renderFrame = () => {
+      if (this.isDisposed || !this.isVisible || document.hidden) {
+        this.rafId = 0;
+        return;
+      }
+
+      const elapsed = (performance.now() - this.startTime) * 0.001;
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const scroll = this.scrollRef.current;
+      const pointer = this.pointerRef.current;
+
+      const introEase = reduced ? 1 : Math.min(1, elapsed / 1.35);
+      const smoothIntro = 1 - Math.pow(1 - introEase, 3);
+      const lensOpenness = 0.14 + smoothIntro * 0.72 + scroll.heroExit * 0.14;
+
+      this.lens.update({
+        openness: lensOpenness,
+        pointerX: reduced ? 0 : pointer.x,
+        pointerY: reduced ? 0 : pointer.y,
+        heroExit: scroll.heroExit,
+        time: elapsed,
+        aspect: this.camera.aspect,
+      });
+
+      this.drone.update({
+        droneFocus: scroll.droneFocus,
+        heroExit: scroll.heroExit,
+        pointerX: reduced ? 0 : pointer.x,
+        pointerY: reduced ? 0 : pointer.y,
+        time: elapsed,
+        aspect: this.camera.aspect,
+      });
+
+      if (!reduced) {
+        this.bokehPoints.rotation.y = elapsed * 0.015 + pointer.x * 0.06;
+      }
+
+      this.renderer.render(this.scene, this.camera);
+      this.rafId = window.requestAnimationFrame(renderFrame);
+    };
+    this.rafId = window.requestAnimationFrame(renderFrame);
+  }
+
+  private stopLoop(): void {
+    if (this.rafId) {
+      window.cancelAnimationFrame(this.rafId);
+      this.rafId = 0;
+    }
+  }
+
+  dispose(): void {
+    this.isDisposed = true;
+    this.stopLoop();
+    this.renderer.domElement.removeEventListener('webglcontextlost', this.handleContextLost);
+
+    this.scene.traverse((obj) => {
+      if (obj instanceof THREE.Mesh || obj instanceof THREE.Points) {
+        obj.geometry.dispose();
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        for (const mat of mats) mat?.dispose();
+      }
+    });
+    this.renderer.dispose();
+  }
+}
