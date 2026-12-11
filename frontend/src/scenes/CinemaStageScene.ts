@@ -13,22 +13,35 @@ export class CinemaStageScene {
   private readonly bokehPoints: THREE.Points;
   private readonly startTime = performance.now();
 
+  private revealStartMs: number | null = null;
+  private activeOnHome = true;
   private rafId = 0;
   private isVisible = true;
   private isDisposed = false;
   private readonly scrollRef: React.MutableRefObject<ScrollStateRef>;
   private readonly pointerRef: React.MutableRefObject<PointerCoords>;
   private readonly onContextLost: () => void;
+  private readonly onRevealFinished: () => void;
+  private revealNotified = false;
 
   constructor(options: {
     canvas: HTMLCanvasElement;
     scrollRef: React.MutableRefObject<ScrollStateRef>;
     pointerRef: React.MutableRefObject<PointerCoords>;
+    activeOnHome: boolean;
+    bootComplete: boolean;
+    onRevealFinished: () => void;
     onContextLost: () => void;
   }) {
     this.scrollRef = options.scrollRef;
     this.pointerRef = options.pointerRef;
+    this.activeOnHome = options.activeOnHome;
+    this.onRevealFinished = options.onRevealFinished;
     this.onContextLost = options.onContextLost;
+
+    if (options.bootComplete) {
+      this.revealStartMs = performance.now();
+    }
 
     this.renderer = new THREE.WebGLRenderer({
       canvas: options.canvas,
@@ -43,10 +56,10 @@ export class CinemaStageScene {
     this.camera = new THREE.PerspectiveCamera(42, 1, 0.1, 45);
     this.camera.position.set(0, 0.05, 6.2);
 
-    const ambient = new THREE.AmbientLight(0xe0f2fe, 0.9);
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.4);
+    const ambient = new THREE.AmbientLight(0xe0f2fe, 0.95);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.5);
     keyLight.position.set(4, 5, 6);
-    const flareRim = new THREE.PointLight(0x38bdf8, 16, 20);
+    const flareRim = new THREE.PointLight(0x38bdf8, 18, 22);
     flareRim.position.set(1.5, 3.2, 3.4);
     const cityAmber = new THREE.PointLight(0xf59e0b, 7, 16);
     cityAmber.position.set(-4.5, -2.5, 2);
@@ -80,6 +93,16 @@ export class CinemaStageScene {
     this.startLoop();
   }
 
+  triggerReveal(): void {
+    if (this.revealStartMs === null) {
+      this.revealStartMs = performance.now();
+    }
+  }
+
+  setRouteMode(activeOnHome: boolean): void {
+    this.activeOnHome = activeOnHome;
+  }
+
   private readonly handleContextLost = (event: Event) => {
     event.preventDefault();
     this.stopLoop();
@@ -110,14 +133,27 @@ export class CinemaStageScene {
         return;
       }
 
-      const elapsed = (performance.now() - this.startTime) * 0.001;
+      const now = performance.now();
+      const elapsed = (now - this.startTime) * 0.001;
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const scroll = this.scrollRef.current;
       const pointer = this.pointerRef.current;
 
-      const introEase = reduced ? 1 : Math.min(1, elapsed / 1.35);
-      const smoothIntro = 1 - Math.pow(1 - introEase, 3);
-      const lensOpenness = 0.14 + smoothIntro * 0.72 + scroll.heroExit * 0.14;
+      let heroOpen = 0;
+      if (reduced) {
+        heroOpen = 1;
+      } else if (this.revealStartMs !== null) {
+        const revealElapsed = (now - this.revealStartMs) * 0.001;
+        const linear = Math.min(1, Math.max(0, revealElapsed / 1.35));
+        heroOpen = 1 - Math.pow(1 - linear, 3);
+      }
+
+      if (!this.revealNotified && heroOpen >= 0.88) {
+        this.revealNotified = true;
+        this.onRevealFinished();
+      }
+
+      const lensOpenness = heroOpen + scroll.heroExit * 0.08;
 
       this.lens.update({
         openness: lensOpenness,
@@ -126,15 +162,19 @@ export class CinemaStageScene {
         heroExit: scroll.heroExit,
         time: elapsed,
         aspect: this.camera.aspect,
+        visibleOnRoute: this.activeOnHome,
       });
 
       this.drone.update({
         droneFocus: scroll.droneFocus,
+        droneStep: scroll.droneStep,
+        heroOpenProgress: heroOpen,
         heroExit: scroll.heroExit,
         pointerX: reduced ? 0 : pointer.x,
         pointerY: reduced ? 0 : pointer.y,
         time: elapsed,
         aspect: this.camera.aspect,
+        visibleOnRoute: this.activeOnHome,
       });
 
       if (!reduced) {

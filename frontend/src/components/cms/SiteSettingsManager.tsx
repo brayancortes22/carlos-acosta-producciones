@@ -17,6 +17,8 @@ const EDITABLE_FIELDS: Array<{ key: string; label: string; multiline?: boolean }
   { key: 'phone_display', label: 'Teléfono visible' },
   { key: 'whatsapp_number', label: 'Número WhatsApp (solo dígitos con código país)' },
   { key: 'facebook_url', label: 'Enlace oficial Facebook' },
+  { key: 'instagram_url', label: 'Enlace oficial Instagram (opcional)' },
+  { key: 'youtube_url', label: 'Enlace canal YouTube (opcional)' },
 ];
 
 export function SiteSettingsManager({ settings, onRefresh }: SiteSettingsManagerProps) {

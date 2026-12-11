@@ -37,7 +37,7 @@ export function FounderZDepthSection({ settings }: FounderZDepthSectionProps) {
   return (
     <section
       id="director"
-      className="relative z-20 mx-auto max-w-7xl px-6 py-24 sm:py-28"
+      className="relative z-20 mx-auto max-w-7xl px-6 py-14 sm:py-16"
     >
       <div className="curatorial-card grid grid-cols-1 items-center gap-10 overflow-hidden rounded-3xl p-6 sm:p-10 lg:grid-cols-12">
         {/* Escenario Nano Banana Multi-Capa Z-Depth */}

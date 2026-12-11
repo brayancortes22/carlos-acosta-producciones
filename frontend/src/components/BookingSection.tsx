@@ -111,7 +111,7 @@ export function BookingSection({
   return (
     <section
       id="agendar"
-      className="relative z-20 mx-auto max-w-5xl px-6 py-24 sm:py-28"
+      className="relative z-20 mx-auto max-w-5xl px-6 pt-10 pb-24"
     >
       <div className="curatorial-card rounded-3xl p-6 sm:p-10">
         <div className="mb-8 max-w-2xl">

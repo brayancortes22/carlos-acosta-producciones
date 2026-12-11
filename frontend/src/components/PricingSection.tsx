@@ -11,7 +11,7 @@ export function PricingSection({ services, onSelectService }: PricingSectionProp
   return (
     <section
       id="tarifas"
-      className="relative z-20 mx-auto max-w-7xl px-6 py-24 sm:py-28"
+      className="relative z-20 mx-auto max-w-7xl px-6 pt-14 pb-10"
     >
       <div className="mb-12 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>

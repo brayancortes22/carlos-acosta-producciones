@@ -1,17 +1,27 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export interface ScrollStateRef {
   progress: number;
   heroExit: number;
   droneFocus: number;
+  droneStep: number;
 }
 
-export function useScrollStage() {
+export function useScrollStage(overrideStep: number | null = null) {
   const scrollRef = useRef<ScrollStateRef>({
     progress: 0,
     heroExit: 0,
     droneFocus: 0,
+    droneStep: 0,
   });
+  const [activeFlightStep, setActiveFlightStep] = useState(0);
+
+  useEffect(() => {
+    if (overrideStep !== null) {
+      scrollRef.current.droneStep = overrideStep;
+      setActiveFlightStep(overrideStep);
+    }
+  }, [overrideStep]);
 
   useEffect(() => {
     let rafId = 0;
@@ -27,21 +37,41 @@ export function useScrollStage() {
 
       const droneSection = document.getElementById('servicios-dron');
       let droneFocus = 0;
+      let computedStep = 0;
+
       if (droneSection) {
         const rect = droneSection.getBoundingClientRect();
-        // Foco máximo cuando el encabezado de Servicios 3D cruza la mitad superior de pantalla
-        const visibility =
-          rect.top < vh * 0.85 && rect.bottom > vh * 0.25 ? 1 : 0;
-        const fadeEdge = Math.min(
-          1,
-          Math.max(0, (rect.bottom - vh * 0.15) / (vh * 0.35)),
-        );
-        droneFocus = visibility * fadeEdge;
+        const inView = rect.top < vh * 0.85 && rect.bottom > vh * 0.18;
+        if (inView) {
+          const totalTravel = Math.max(rect.height - vh * 0.35, 1);
+          const traveled = Math.min(totalTravel, Math.max(0, vh * 0.65 - rect.top));
+          const ratio = traveled / totalTravel;
+          droneFocus = Math.min(1, Math.max(0.2, Math.sin(ratio * Math.PI) * 1.4 + 0.35));
+
+          // Elegir estación más cercana al centro visual actual
+          let bestDist = Number.POSITIVE_INFINITY;
+          for (let idx = 0; idx < 5; idx += 1) {
+            const stEl = document.getElementById(`flight-station-${idx}`);
+            if (!stEl) continue;
+            const sr = stEl.getBoundingClientRect();
+            const center = sr.top + sr.height * 0.5;
+            const dist = Math.abs(center - vh * 0.52);
+            if (dist < bestDist) {
+              bestDist = dist;
+              computedStep = idx;
+            }
+          }
+        }
       }
 
       scrollRef.current.progress = progress;
       scrollRef.current.heroExit = heroExit;
       scrollRef.current.droneFocus = droneFocus;
+
+      if (overrideStep === null && scrollRef.current.droneStep !== computedStep) {
+        scrollRef.current.droneStep = computedStep;
+        setActiveFlightStep(computedStep);
+      }
     };
 
     const onScroll = () => {
@@ -59,7 +89,7 @@ export function useScrollStage() {
       window.removeEventListener('resize', onScroll);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, []);
+  }, [overrideStep]);
 
-  return scrollRef;
+  return { scrollRef, activeFlightStep };
 }

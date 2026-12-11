@@ -1,14 +1,25 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePointerParallax } from '../hooks/usePointerParallax';
-import { useScrollStage } from '../hooks/useScrollStage';
+import type { ScrollStateRef } from '../hooks/useScrollStage';
 import { CinemaStageScene } from './CinemaStageScene';
 
-export function CinemaStageCanvas() {
+interface CinemaStageCanvasProps {
+  bootComplete: boolean;
+  activeOnHome: boolean;
+  scrollRef: React.MutableRefObject<ScrollStateRef>;
+}
+
+export function CinemaStageCanvas({
+  bootComplete,
+  activeOnHome,
+  scrollRef,
+}: CinemaStageCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const scrollRef = useScrollStage();
+  const sceneRef = useRef<CinemaStageScene | null>(null);
   const pointerRef = usePointerParallax();
   const [fallbackActive, setFallbackActive] = useState(false);
+  const [shutterSettled, setShutterSettled] = useState(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -21,10 +32,15 @@ export function CinemaStageCanvas() {
         canvas,
         scrollRef,
         pointerRef,
+        activeOnHome,
+        bootComplete,
+        onRevealFinished: () => setShutterSettled(true),
         onContextLost: () => setFallbackActive(true),
       });
+      sceneRef.current = stage;
     } catch {
       setFallbackActive(true);
+      setShutterSettled(true);
       return;
     }
 
@@ -57,14 +73,28 @@ export function CinemaStageCanvas() {
       visibilityObserver.disconnect();
       resizeObserver.disconnect();
       stage?.dispose();
+      sceneRef.current = null;
     };
   }, [pointerRef, scrollRef]);
+
+  useEffect(() => {
+    sceneRef.current?.setRouteMode(activeOnHome);
+  }, [activeOnHome]);
+
+  useEffect(() => {
+    if (bootComplete) {
+      sceneRef.current?.triggerReveal();
+    }
+  }, [bootComplete]);
+
+  // Durante el 1er segundo de apertura del lente en "/", el lente va delante del Hero (z-30) y luego pasa atrás (z-10)
+  const layerZ = activeOnHome && !shutterSettled ? 'z-30' : 'z-10';
 
   return (
     <div
       ref={containerRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-10 overflow-hidden"
+      className={`pointer-events-none fixed inset-0 overflow-hidden transition-[z-index] ${layerZ}`}
     >
       {fallbackActive ? (
         <div

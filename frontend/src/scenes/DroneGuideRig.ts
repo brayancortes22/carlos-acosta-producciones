@@ -1,16 +1,32 @@
 import * as THREE from 'three';
 
+interface Waypoint {
+  x: number;
+  y: number;
+  z: number;
+  rotY: number;
+}
+
+// Ruta de vuelo guiada en lado OPUESTO libre a cada tarjeta zig-zag:
+// Station 0 (izq) -> Dron Der | Station 1 (der) -> Dron Izq | etc.
+const FLIGHT_WAYPOINTS: Waypoint[] = [
+  { x: 1.55, y: 0.65, z: 1.45, rotY: -0.62 },
+  { x: -1.55, y: 0.45, z: 1.55, rotY: 0.62 },
+  { x: 1.55, y: 0.25, z: 1.5, rotY: -0.62 },
+  { x: -1.55, y: 0.05, z: 1.55, rotY: 0.62 },
+  { x: 1.45, y: -0.15, z: 1.65, rotY: -0.52 },
+];
+
 export class DroneGuideRig {
   readonly group = new THREE.Group();
   private readonly rotors: THREE.Group[] = [];
   private readonly gimbalCam: THREE.Group;
 
   constructor() {
-    // Acabado Pearl Titanium / Blanco Cinewhoop con alto contraste sobre Cinema Noir
     const bodyMat = new THREE.MeshStandardMaterial({
       color: 0xe2e8f0,
       metalness: 0.42,
-      roughness: 0.26,
+      roughness: 0.25,
     });
     const armMat = new THREE.MeshStandardMaterial({
       color: 0x64748b,
@@ -36,7 +52,6 @@ export class DroneGuideRig {
       side: THREE.DoubleSide,
     });
 
-    // Fuselaje central aerodinámico
     const hull = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.25, 1.24), bodyMat);
     this.group.add(hull);
 
@@ -47,7 +62,6 @@ export class DroneGuideRig {
     topCanopy.position.set(0, 0.16, -0.05);
     this.group.add(topCanopy);
 
-    // Barra LED frontal cyan + luces traseras ámbar
     const frontLed = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.055, 0.05), cyanLedMat);
     frontLed.position.set(0, 0.02, 0.63);
     this.group.add(frontLed);
@@ -56,7 +70,6 @@ export class DroneGuideRig {
     rearLed.position.set(0, 0.04, -0.63);
     this.group.add(rearLed);
 
-    // Gimbal 3-ejes y cámara cinema inferior
     this.gimbalCam = new THREE.Group();
     this.gimbalCam.position.set(0, -0.23, 0.38);
 
@@ -74,7 +87,6 @@ export class DroneGuideRig {
     this.gimbalCam.add(camHousing, camLens, camRing);
     this.group.add(this.gimbalCam);
 
-    // 4 brazos + motores + hélices + aros protectores luminosos
     const armCoords: Array<[number, number, number]> = [
       [-0.88, 0.06, 0.74],
       [0.88, 0.06, 0.74],
@@ -117,64 +129,87 @@ export class DroneGuideRig {
       this.group.add(rotorGroup);
     }
 
-    this.group.position.set(2.1, 1.1, 1.4);
+    this.group.position.set(2.4, 1.35, 1.2);
     this.group.visible = false;
   }
 
   update(options: {
     droneFocus: number;
+    droneStep: number;
+    heroOpenProgress: number;
     heroExit: number;
     pointerX: number;
     pointerY: number;
     time: number;
     aspect: number;
+    visibleOnRoute: boolean;
   }): void {
-    const active = options.heroExit > 0.7 && options.droneFocus > 0.05;
+    // El dron aparece en el cielo superior apenas abre el lente y vuela por las estaciones
+    const heroReady = options.heroOpenProgress > 0.85;
+    const active =
+      options.visibleOnRoute && heroReady && (options.droneFocus > 0.04 || options.heroExit < 0.72);
+
     this.group.visible = active;
     if (!active) return;
 
-    const scale = options.aspect < 0.9 ? 0.6 : 0.8;
-    this.group.scale.setScalar(scale * options.droneFocus);
+    const isMobile = options.aspect < 0.9;
+    const isHeroFlight = options.droneFocus <= 0.08;
+    const scale = isMobile ? 0.52 : isHeroFlight ? 0.64 : 0.78;
+    this.group.scale.setScalar(scale);
 
-    // Se posa en el cuadrante superior derecho libre de la sección de Servicios 3D
-    const baseX = options.aspect < 0.9 ? 0.38 : 1.58;
-    const baseY = options.aspect < 0.9 ? 1.32 : 0.98;
-    const targetX = baseX + Math.sin(options.time * 1.1) * 0.24 + options.pointerX * 0.35;
-    const targetY = baseY + Math.cos(options.time * 1.6) * 0.12 + options.pointerY * 0.22;
-    const targetZ = THREE.MathUtils.lerp(0.2, 1.55, options.droneFocus);
+    let targetX: number;
+    let targetY: number;
+    let targetZ: number;
+    let targetRotY: number;
 
-    this.group.position.x = THREE.MathUtils.damp(this.group.position.x, targetX, 5, 0.016);
-    this.group.position.y = THREE.MathUtils.damp(this.group.position.y, targetY, 5, 0.016);
-    this.group.position.z = THREE.MathUtils.damp(this.group.position.z, targetZ, 5, 0.016);
+    if (isHeroFlight) {
+      // Vuelo de reconocimiento despejado en la esquina superior derecha tras abrir el lente
+      targetX = (isMobile ? 0.75 : 2.08) + Math.sin(options.time * 0.9) * 0.28;
+      targetY = (isMobile ? 1.52 : 1.24) + Math.cos(options.time * 1.4) * 0.12;
+      targetZ = 1.05;
+      targetRotY = -0.58 + Math.sin(options.time * 0.7) * 0.16;
+    } else {
+      const idx = THREE.MathUtils.clamp(options.droneStep, 0, FLIGHT_WAYPOINTS.length - 1);
+      const wp = FLIGHT_WAYPOINTS[idx]!;
+      targetX = (isMobile ? wp.x * 0.34 : wp.x) + Math.sin(options.time * 1.15) * 0.22;
+      targetY = wp.y + Math.cos(options.time * 1.7) * 0.12;
+      targetZ = wp.z;
+      targetRotY = wp.rotY;
+    }
 
-    // Orientación heroica en 3/4 mirando ligeramente al usuario y a las tarjetas
+    targetX += options.pointerX * 0.28;
+    targetY += options.pointerY * 0.18;
+
+    const prevX = this.group.position.x;
+    this.group.position.x = THREE.MathUtils.damp(this.group.position.x, targetX, 4.2, 0.016);
+    this.group.position.y = THREE.MathUtils.damp(this.group.position.y, targetY, 4.2, 0.016);
+    this.group.position.z = THREE.MathUtils.damp(this.group.position.z, targetZ, 4.2, 0.016);
+
+    const velocityX = targetX - prevX;
+    const bankZ = THREE.MathUtils.clamp(-velocityX * 0.18, -0.35, 0.35);
+
     this.group.rotation.y = THREE.MathUtils.damp(
       this.group.rotation.y,
-      -0.62 + options.pointerX * 0.28,
-      5,
+      targetRotY + options.pointerX * 0.22,
+      4.5,
       0.016,
     );
     this.group.rotation.x = THREE.MathUtils.damp(
       this.group.rotation.x,
-      0.24 - options.pointerY * 0.14,
-      5,
+      0.2 - options.pointerY * 0.12,
+      4.5,
       0.016,
     );
-    this.group.rotation.z = THREE.MathUtils.damp(
-      this.group.rotation.z,
-      -0.12 - options.pointerX * 0.1,
-      5,
-      0.016,
-    );
+    this.group.rotation.z = THREE.MathUtils.damp(this.group.rotation.z, bankZ, 5, 0.016);
 
-    this.gimbalCam.rotation.y = options.pointerX * 0.3;
-    this.gimbalCam.rotation.x = -options.pointerY * 0.2;
+    this.gimbalCam.rotation.y = options.pointerX * 0.28;
+    this.gimbalCam.rotation.x = -options.pointerY * 0.18;
 
     for (let i = 0; i < this.rotors.length; i += 1) {
       const rotor = this.rotors[i];
       if (!rotor) continue;
       const dir = i % 2 === 0 ? 1 : -1;
-      rotor.rotation.y = options.time * 28 * dir;
+      rotor.rotation.y = options.time * 30 * dir;
     }
   }
 }

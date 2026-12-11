@@ -1,0 +1,51 @@
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { BookingSection } from '../components/BookingSection';
+import { PageAtmosphericHeader } from '../components/common/PageAtmosphericHeader';
+import { PricingSection } from '../components/PricingSection';
+import type { ServiceItem, SiteSettings } from '../types/studio';
+
+interface BookingPageProps {
+  services: ServiceItem[];
+  settings: SiteSettings;
+}
+
+export function BookingPage({ services, settings }: BookingPageProps) {
+  const [searchParams] = useSearchParams();
+  const initialSlug = searchParams.get('service') || services[0]?.slug || 'filmacion-drones';
+  const [selectedSlug, setSelectedSlug] = useState(initialSlug);
+
+  useEffect(() => {
+    const paramSlug = searchParams.get('service');
+    if (paramSlug) {
+      setSelectedSlug(paramSlug);
+      document.getElementById('agendar')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [searchParams]);
+
+  return (
+    <div className="min-h-screen">
+      <PageAtmosphericHeader
+        stageNumber="03"
+        eyebrow="Tarifas Transparentes & Disponibilidad"
+        title="Costos y"
+        accentWord="Agendamiento"
+        subtitle="Consulta el alcance de cada servicio o cotiza tu producción a medida y bloquea tu franja de rodaje sin cruces horarios."
+      />
+
+      <PricingSection
+        services={services}
+        onSelectService={(slug) => {
+          setSelectedSlug(slug);
+          document.getElementById('agendar')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }}
+      />
+
+      <BookingSection
+        services={services}
+        settings={settings}
+        preselectedServiceSlug={selectedSlug}
+      />
+    </div>
+  );
+}

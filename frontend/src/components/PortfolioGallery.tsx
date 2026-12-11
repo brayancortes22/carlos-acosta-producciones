@@ -9,6 +9,7 @@ import { formatBytesCompact } from '../utils/format';
 
 interface PortfolioGalleryProps {
   items: PortfolioItem[];
+  hideHeader?: boolean;
 }
 
 const FILTER_OPTIONS: Array<ServiceCategory | 'all'> = [
@@ -20,62 +21,57 @@ const FILTER_OPTIONS: Array<ServiceCategory | 'all'> = [
   'marketing',
 ];
 
-export function PortfolioGallery({ items }: PortfolioGalleryProps) {
+export function PortfolioGallery({ items, hideHeader = false }: PortfolioGalleryProps) {
   const [selectedCategory, setSelectedCategory] = useState<ServiceCategory | 'all'>('all');
   const [activeItem, setActiveItem] = useState<PortfolioItem | null>(null);
 
   const visibleItems =
-    selectedCategory === 'all'
+    hideHeader || selectedCategory === 'all'
       ? items
       : items.filter((item) => item.category === selectedCategory);
 
   return (
-    <section
-      id="portafolio"
-      className="relative z-20 mx-auto max-w-7xl px-6 py-24 sm:py-28"
-    >
-      <div className="mb-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-        <div>
-          <p className="font-tech text-xs uppercase tracking-[0.22em] text-[#38BDF8]">
-            Archivo Optimizado · WebP & MP4 FastStart
-          </p>
-          <h2 className="font-display mt-3 text-3xl font-bold tracking-tight text-white sm:text-5xl">
-            Portafolio del Estudio
-          </h2>
-          <p className="mt-3 max-w-xl text-sm text-slate-300">
-            Cada fotografía y video subido desde el panel de Carlos Acosta se comprime
-            automáticamente para carga instantánea sin perder nitidez.
-          </p>
-        </div>
+    <section id="portafolio" className={hideHeader ? 'relative z-20' : 'relative z-20 mx-auto max-w-7xl px-6 py-20'}>
+      {!hideHeader && (
+        <div className="mb-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className="font-tech text-xs uppercase tracking-[0.22em] text-[#38BDF8]">
+              Archivo Optimizado · WebP &amp; MP4 FastStart
+            </p>
+            <h2 className="font-display mt-3 text-3xl font-bold tracking-tight text-white sm:text-5xl">
+              Portafolio del Estudio
+            </h2>
+          </div>
 
-        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filtrar portafolio">
-          {FILTER_OPTIONS.map((category) => {
-            const active = selectedCategory === category;
-            return (
-              <button
-                key={category}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setSelectedCategory(category)}
-                className={`rounded-full px-4 py-2 text-xs font-medium transition ${
-                  active
-                    ? 'bg-[#38BDF8] text-[#04060A]'
-                    : 'border border-white/15 bg-white/[0.03] text-slate-300 hover:border-[#38BDF8]/50'
-                }`}
-              >
-                {CATEGORY_LABELS[category]}
-              </button>
-            );
-          })}
+          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filtrar portafolio">
+            {FILTER_OPTIONS.map((category) => {
+              const active = selectedCategory === category;
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setSelectedCategory(category)}
+                  className={`rounded-full px-4 py-2 text-xs font-medium transition ${
+                    active
+                      ? 'bg-[#38BDF8] text-[#04060A]'
+                      : 'border border-white/15 bg-white/[0.03] text-slate-300 hover:border-[#38BDF8]/50'
+                  }`}
+                >
+                  {CATEGORY_LABELS[category]}
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
 
       {visibleItems.length === 0 ? (
         <div className="curatorial-card rounded-2xl p-12 text-center">
           <p className="text-base text-slate-300">
-            Aún no hay piezas publicadas en esta categoría. Carlos puede subir nuevas tomas desde
-            el CMS en segundos.
+            No encontramos piezas con ese filtro. Prueba otra categoría o sube nuevo contenido desde
+            el CMS.
           </p>
         </div>
       ) : (
@@ -99,7 +95,7 @@ export function PortfolioGallery({ items }: PortfolioGalleryProps) {
                     alt={item.title}
                     width={1344}
                     height={768}
-                    loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#04060A]/90 via-transparent to-transparent" />

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Lock, Menu, X } from 'lucide-react';
 import type { SiteSettings } from '../types/studio';
 
@@ -8,14 +8,14 @@ interface NavbarProps {
 }
 
 const NAV_LINKS = [
-  { href: '#servicios-dron', label: 'Servicios 3D' },
-  { href: '#director', label: 'Director' },
-  { href: '#portafolio', label: 'Portafolio' },
-  { href: '#tarifas', label: 'Inversión' },
-  { href: '#agendar', label: 'Agendar' },
+  { to: '/', label: 'Inicio' },
+  { to: '/catalogo', label: 'Catálogo' },
+  { to: '/quienes-somos', label: 'Quiénes Somos' },
+  { to: '/agendar', label: 'Costos y Agenda' },
 ];
 
 export function Navbar({ settings }: NavbarProps) {
+  const { pathname } = useLocation();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -32,13 +32,13 @@ export function Navbar({ settings }: NavbarProps) {
     <header
       className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
         scrolled
-          ? 'bg-[#04060A]/88 backdrop-blur-xl border-b border-white/10 py-3'
-          : 'bg-gradient-to-b from-[#04060A]/85 to-transparent py-5'
+          ? 'border-b border-white/10 bg-[#04060A]/90 py-3 backdrop-blur-xl'
+          : 'bg-gradient-to-b from-[#04060A]/90 via-[#04060A]/55 to-transparent py-4'
       }`}
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6">
-        <a
-          href="#inicio"
+        <Link
+          to="/"
           aria-label={brandName}
           className="flex items-center gap-3 focus-visible:outline-[#38BDF8]"
         >
@@ -49,18 +49,29 @@ export function Navbar({ settings }: NavbarProps) {
             height={653}
             className="h-11 w-auto object-contain sm:h-12"
           />
-        </a>
+          <span className="hidden border-l border-white/15 pl-3 text-[11px] font-medium uppercase tracking-[0.2em] text-slate-300 lg:inline">
+            Producción Audiovisual &amp; Drones
+          </span>
+        </Link>
 
         <nav aria-label="Navegación principal" className="hidden items-center gap-7 md:flex">
-          {NAV_LINKS.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className="text-sm font-medium text-slate-300 transition-colors hover:text-[#38BDF8]"
-            >
-              {item.label}
-            </a>
-          ))}
+          {NAV_LINKS.map((item) => {
+            const active = pathname === item.to;
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                className={`relative py-1 text-sm font-medium transition-colors ${
+                  active ? 'text-[#38BDF8]' : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                {item.label}
+                {active && (
+                  <span className="absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-[#38BDF8]" />
+                )}
+              </Link>
+            );
+          })}
           <Link
             to="/admin"
             className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-medium uppercase tracking-wider text-slate-100 transition hover:border-[#38BDF8]/60 hover:bg-[#38BDF8]/15"
@@ -84,16 +95,21 @@ export function Navbar({ settings }: NavbarProps) {
       {menuOpen && (
         <div className="border-t border-white/10 bg-[#04060A]/95 px-6 py-5 backdrop-blur-xl md:hidden">
           <div className="flex flex-col gap-4">
-            {NAV_LINKS.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={() => setMenuOpen(false)}
-                className="text-base font-medium text-slate-200 hover:text-[#38BDF8]"
-              >
-                {item.label}
-              </a>
-            ))}
+            {NAV_LINKS.map((item) => {
+              const active = pathname === item.to;
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  onClick={() => setMenuOpen(false)}
+                  className={`text-base font-medium ${
+                    active ? 'text-[#38BDF8]' : 'text-slate-200 hover:text-[#38BDF8]'
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
             <Link
               to="/admin"
               onClick={() => setMenuOpen(false)}
