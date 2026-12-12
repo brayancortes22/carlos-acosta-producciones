@@ -145,7 +145,7 @@ export class DroneGuideRig {
     visibleOnRoute: boolean;
   }): void {
     const isMobile = options.aspect < 0.85;
-    const heroReady = options.heroOpenProgress > 0.86;
+    const heroReady = options.heroOpenProgress > 0.78;
     const isHeroFlight = options.droneFocus <= 0.08;
 
     const heroActive = isHeroFlight && (!isMobile || options.heroExit < 0.25) && options.heroExit < 0.72;
@@ -155,7 +155,7 @@ export class DroneGuideRig {
     this.group.visible = active;
     if (!active) return;
 
-    const scale = isMobile ? (isHeroFlight ? 0.36 : 0.31) : isHeroFlight ? 0.58 : 0.72;
+    const scale = isMobile ? (isHeroFlight ? 0.34 : 0.31) : isHeroFlight ? 0.56 : 0.72;
     this.group.scale.setScalar(scale);
 
     let targetX: number;
@@ -164,10 +164,10 @@ export class DroneGuideRig {
     let targetRotY: number;
 
     if (isHeroFlight) {
-      targetX = isMobile ? Math.sin(options.time * 0.9) * 0.15 : 1.72 + Math.sin(options.time * 0.9) * 0.22;
-      targetY = (isMobile ? 1.56 : 1.22) + Math.cos(options.time * 1.4) * 0.08;
-      targetZ = isMobile ? 0.65 : 1.05;
-      targetRotY = isMobile ? Math.sin(options.time * 0.6) * 0.24 : -0.58 + Math.sin(options.time * 0.7) * 0.16;
+      targetX = isMobile ? Math.sin(options.time * 0.9) * 0.14 : 1.88 + Math.sin(options.time * 0.9) * 0.16;
+      targetY = (isMobile ? 1.54 : 1.14) + Math.cos(options.time * 1.4) * 0.06;
+      targetZ = isMobile ? 0.78 : 1.05;
+      targetRotY = isMobile ? Math.sin(options.time * 0.6) * 0.24 : -0.62 + Math.sin(options.time * 0.7) * 0.14;
     } else if (isMobile) {
       // Vuelo centrado en la bahía libre del radar sticky superior sin cubrir el rótulo inferior
       const swing = options.droneStep % 2 === 0 ? 0.14 : -0.14;

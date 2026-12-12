@@ -6,24 +6,61 @@ export class LensAssembly {
   private readonly focusRing: THREE.Mesh;
   private readonly flareRing: THREE.Mesh;
   private readonly shutterBackdrop: THREE.Mesh;
+  private readonly fadeMaterials: Array<{ mat: THREE.MeshPhongMaterial | THREE.MeshBasicMaterial; baseOpacity: number }> = [];
 
   constructor() {
-    // Acabado Aluminio Grafito-Azulado de óptica cinema (cero negro plano)
+    // Acabado Aluminio Grafito-Azulado de óptica cinema con soporte de desvanecimiento suave
     const barrelMat = new THREE.MeshPhongMaterial({
       color: 0x1e293b,
       specular: 0x64748b,
       shininess: 55,
+      transparent: true,
+      opacity: 1,
     });
     const trimMat = new THREE.MeshPhongMaterial({
       color: 0x475569,
       specular: 0xe2e8f0,
       shininess: 85,
+      transparent: true,
+      opacity: 1,
     });
     const flareMat = new THREE.MeshBasicMaterial({
       color: 0x38bdf8,
       transparent: true,
       opacity: 0.9,
     });
+    const housingMat = new THREE.MeshPhongMaterial({
+      color: 0x132038,
+      specular: 0x475569,
+      shininess: 50,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 1,
+    });
+    const focusMat = new THREE.MeshPhongMaterial({
+      color: 0x334155,
+      specular: 0x94a3b8,
+      shininess: 60,
+      transparent: true,
+      opacity: 1,
+    });
+    const bladeMat = new THREE.MeshPhongMaterial({
+      color: 0x16243d,
+      specular: 0x7dd3fc,
+      shininess: 62,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 1,
+    });
+
+    this.fadeMaterials.push(
+      { mat: barrelMat, baseOpacity: 1 },
+      { mat: trimMat, baseOpacity: 1 },
+      { mat: flareMat, baseOpacity: 0.9 },
+      { mat: housingMat, baseOpacity: 1 },
+      { mat: focusMat, baseOpacity: 1 },
+      { mat: bladeMat, baseOpacity: 1 },
+    );
 
     const outerBarrel = new THREE.Mesh(
       new THREE.CylinderGeometry(2.22, 2.4, 1.3, 40, 1, true),
@@ -33,15 +70,7 @@ export class LensAssembly {
     outerBarrel.position.z = -0.36;
     this.group.add(outerBarrel);
 
-    const housingMask = new THREE.Mesh(
-      new THREE.RingGeometry(1.94, 2.42, 48),
-      new THREE.MeshPhongMaterial({
-        color: 0x132038,
-        specular: 0x475569,
-        shininess: 50,
-        side: THREE.DoubleSide,
-      }),
-    );
+    const housingMask = new THREE.Mesh(new THREE.RingGeometry(1.94, 2.42, 48), housingMat);
     housingMask.position.z = 0.22;
     this.group.add(housingMask);
 
@@ -63,14 +92,7 @@ export class LensAssembly {
     this.group.add(bezel);
 
     // Anillo moleteado de enfoque
-    this.focusRing = new THREE.Mesh(
-      new THREE.TorusGeometry(2.22, 0.075, 10, 44),
-      new THREE.MeshPhongMaterial({
-        color: 0x334155,
-        specular: 0x94a3b8,
-        shininess: 60,
-      }),
-    );
+    this.focusRing = new THREE.Mesh(new THREE.TorusGeometry(2.22, 0.075, 10, 44), focusMat);
     this.focusRing.position.z = 0.06;
     this.group.add(this.focusRing);
 
@@ -81,13 +103,6 @@ export class LensAssembly {
 
     // 9 hojas mecánicas del diafragma en acero azulado
     const bladeCount = 9;
-    const bladeMat = new THREE.MeshPhongMaterial({
-      color: 0x16243d,
-      specular: 0x7dd3fc,
-      shininess: 62,
-      side: THREE.DoubleSide,
-    });
-
     const bladeShape = new THREE.Shape();
     bladeShape.moveTo(0, -0.06);
     bladeShape.lineTo(1.38, 0.16);
@@ -112,15 +127,17 @@ export class LensAssembly {
 
   update(options: {
     openness: number;
+    fadeAlpha: number;
+    zoomOutProgress: number;
     pointerX: number;
     pointerY: number;
-    heroExit: number;
     time: number;
     dt: number;
     aspect: number;
     visibleOnRoute: boolean;
   }): void {
-    if (!options.visibleOnRoute || options.heroExit >= 0.96) {
+    const fade = THREE.MathUtils.clamp(options.fadeAlpha, 0, 1);
+    if (!options.visibleOnRoute || fade <= 0.01) {
       this.group.visible = false;
       return;
     }
@@ -132,12 +149,16 @@ export class LensAssembly {
       const pivot = this.bladePivots[i];
       if (!pivot) continue;
       const baseAngle = (i / this.bladePivots.length) * Math.PI * 2;
-      const openSweep = THREE.MathUtils.lerp(-0.22, 0.84, clampedOpen);
+      const openSweep = THREE.MathUtils.lerp(-0.22, 0.92, clampedOpen);
       pivot.rotation.z = baseAngle + Math.PI * 0.62 - openSweep;
     }
 
+    for (const entry of this.fadeMaterials) {
+      entry.mat.opacity = entry.baseOpacity * fade;
+    }
+
     const backdropMat = this.shutterBackdrop.material as THREE.MeshBasicMaterial;
-    backdropMat.opacity = Math.max(0, 1 - clampedOpen * 1.6);
+    backdropMat.opacity = Math.max(0, (1 - clampedOpen * 1.7) * fade);
     this.shutterBackdrop.scale.setScalar(Math.max(0.05, 1 - clampedOpen));
 
     this.group.rotation.y = THREE.MathUtils.damp(
@@ -153,19 +174,16 @@ export class LensAssembly {
       options.dt,
     );
 
-    this.focusRing.rotation.z = options.time * 0.1 + options.heroExit * 1.2;
-    const flareMat = this.flareRing.material as THREE.MeshBasicMaterial;
-    flareMat.opacity = THREE.MathUtils.lerp(0.88, 0.14, options.heroExit);
+    this.focusRing.rotation.z = options.time * 0.15 + options.zoomOutProgress * 0.8;
 
-    // En móvil escalar más compacto para no tapar el pie de texto
     const isMobile = options.aspect < 0.85;
-    const baseScale = isMobile ? 0.6 : 0.94;
-    const exitScale = THREE.MathUtils.lerp(baseScale, baseScale * 1.48, options.heroExit);
+    const baseScale = isMobile ? 0.64 : 0.96;
+    const exitScale = THREE.MathUtils.lerp(baseScale, baseScale * 1.9, options.zoomOutProgress);
     this.group.scale.setScalar(exitScale);
     this.group.position.set(
       0,
-      isMobile ? 0.08 : -0.05,
-      THREE.MathUtils.lerp(-0.2, 3.8, options.heroExit),
+      isMobile ? 0.05 : -0.05,
+      THREE.MathUtils.lerp(-0.2, 4.1, options.zoomOutProgress),
     );
   }
 }

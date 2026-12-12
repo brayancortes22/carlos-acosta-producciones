@@ -179,15 +179,17 @@ export class CinemaStageScene {
       const pointer = this.pointerRef.current;
 
       let heroOpen = 0;
+      let revealElapsed = 0;
       if (reduced) {
         heroOpen = 1;
+        revealElapsed = 3;
       } else if (this.revealStartMs !== null) {
-        const revealElapsed = (now - this.revealStartMs) * 0.001;
-        const linear = Math.min(1, Math.max(0, revealElapsed / 1.35));
+        revealElapsed = (now - this.revealStartMs) * 0.001;
+        const linear = Math.min(1, Math.max(0, revealElapsed / 0.95));
         heroOpen = 1 - Math.pow(1 - linear, 3);
       }
 
-      if (!this.revealNotified && heroOpen >= 0.88) {
+      if (!this.revealNotified && heroOpen >= 0.75) {
         this.revealNotified = true;
         this.onRevealFinished();
       }
@@ -204,13 +206,23 @@ export class CinemaStageScene {
         return;
       }
 
-      const lensOpenness = heroOpen + scroll.heroExit * 0.08;
+      // Apertura rápida: el lente se abre en ~0.95s, avanza hacia la cámara y desaparece dejando el Hero despejado
+      const zoomOutProgress =
+        this.revealStartMs === null
+          ? 0
+          : Math.min(1, Math.max(0, (revealElapsed - 0.55) / 0.65));
+      const scrollCutFade = Math.max(0, 1 - scroll.heroExit * 2.2);
+      const lensFade =
+        this.revealStartMs === null
+          ? 1
+          : Math.min(1, Math.max(0, 1 - (revealElapsed - 0.72) / 0.45)) * scrollCutFade;
 
       this.lens.update({
-        openness: lensOpenness,
+        openness: heroOpen + scroll.heroExit * 0.08,
+        fadeAlpha: reduced ? 0 : lensFade,
+        zoomOutProgress,
         pointerX: reduced ? 0 : pointer.x,
         pointerY: reduced ? 0 : pointer.y,
-        heroExit: scroll.heroExit,
         time: elapsed,
         dt,
         aspect: this.camera.aspect,

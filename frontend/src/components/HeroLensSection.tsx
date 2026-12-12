@@ -17,17 +17,17 @@ export const HeroLensSection = memo(function HeroLensSection({ settings }: HeroL
   return (
     <section
       id="inicio"
-      className="relative flex min-h-[92vh] items-center justify-center overflow-hidden pt-24 pb-14"
+      className="relative flex min-h-[92vh] items-center justify-center overflow-hidden pt-40 pb-16 sm:pt-24 sm:pb-14"
     >
-      {/* Fondo aéreo nocturno bien visible en azul medianoche (sin negro vacío) */}
+      {/* Fondo aéreo nocturno bien visible en azul medianoche con centro oscurecido suavemente para lectura nítida */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 bg-cover bg-center opacity-70"
+        className="pointer-events-none absolute inset-0 z-0 bg-cover bg-center opacity-75"
         style={{ backgroundImage: "url('/assets/aerial-night-plate.webp')" }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(circle_at_center,rgba(16,32,64,0.58)_0%,rgba(10,18,34,0.78)_62%,#0A1222_96%)]"
+        className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_center,rgba(6,13,28,0.82)_0%,rgba(10,18,34,0.62)_58%,#0A1222_95%)]"
       />
 
       {/* Guías sutiles de visor de cámara profesional */}
@@ -60,7 +60,7 @@ export const HeroLensSection = memo(function HeroLensSection({ settings }: HeroL
         width={300}
         height={240}
         decoding="async"
-        className="pointer-events-none absolute left-3 top-20 z-15 w-20 rotate-[-10deg] object-contain opacity-90 sm:left-8 sm:top-28 sm:w-44 lg:w-52"
+        className="pointer-events-none absolute left-3 top-[74px] z-15 w-16 rotate-[-10deg] object-contain opacity-90 sm:left-8 sm:top-28 sm:w-44 lg:w-52"
       />
       <img
         src="/assets/props/studio-led.webp"
@@ -69,7 +69,7 @@ export const HeroLensSection = memo(function HeroLensSection({ settings }: HeroL
         width={260}
         height={240}
         decoding="async"
-        className="pointer-events-none absolute right-3 top-20 z-15 w-20 rotate-[12deg] object-contain opacity-90 sm:right-8 sm:top-[44%] sm:w-40 lg:w-44"
+        className="pointer-events-none absolute right-3 top-[74px] z-15 w-16 rotate-[12deg] object-contain opacity-90 sm:right-8 sm:top-[44%] sm:w-40 lg:w-44"
       />
       <img
         src="/assets/props/clapperboard.webp"
@@ -78,7 +78,7 @@ export const HeroLensSection = memo(function HeroLensSection({ settings }: HeroL
         width={260}
         height={220}
         decoding="async"
-        className="pointer-events-none absolute bottom-6 left-3 z-15 w-20 rotate-[8deg] object-contain opacity-90 sm:bottom-12 sm:left-10 sm:w-40 lg:w-46"
+        className="pointer-events-none absolute bottom-5 left-3 z-15 w-16 rotate-[8deg] object-contain opacity-90 sm:bottom-12 sm:left-10 sm:w-40 lg:w-46"
       />
       <img
         src="/assets/props/cinema-lens.webp"
@@ -87,7 +87,7 @@ export const HeroLensSection = memo(function HeroLensSection({ settings }: HeroL
         width={280}
         height={240}
         decoding="async"
-        className="pointer-events-none absolute bottom-6 right-3 z-15 w-20 rotate-[-10deg] object-contain opacity-90 sm:bottom-12 sm:right-12 sm:w-40 lg:w-48"
+        className="pointer-events-none absolute bottom-5 right-3 z-15 w-16 rotate-[-10deg] object-contain opacity-90 sm:bottom-12 sm:right-12 sm:w-40 lg:w-48"
       />
 
       <div className="relative z-20 mx-auto flex max-w-4xl flex-col items-center px-5 text-center">
@@ -96,11 +96,11 @@ export const HeroLensSection = memo(function HeroLensSection({ settings }: HeroL
           C.A PRODUCCIONES · CINE &amp; DRONES 4K
         </span>
 
-        <h1 className="font-display rounded-3xl bg-[#091224]/55 px-4 py-2 text-[2.1rem] font-bold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[4rem]">
+        <h1 className="font-display px-2 text-[2.1rem] font-bold leading-[1.08] tracking-tight text-white [text-shadow:0_4px_24px_rgba(4,10,24,0.9)] sm:text-5xl lg:text-[4rem]">
           {title}
         </h1>
 
-        <p className="mt-4 max-w-2xl rounded-2xl bg-[#091224]/75 px-4 py-2.5 text-sm leading-relaxed text-slate-100 sm:text-lg">
+        <p className="mt-4 max-w-2xl px-2 text-sm leading-relaxed text-slate-100 [text-shadow:0_2px_16px_rgba(4,10,24,0.9)] sm:text-lg">
           {subtitle}
         </p>
 
