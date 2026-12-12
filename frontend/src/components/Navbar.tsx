@@ -32,7 +32,7 @@ export const Navbar = memo(function Navbar({ settings }: NavbarProps) {
     <header
       className={`fixed inset-x-0 top-0 z-40 transition-colors duration-200 ${
         scrolled
-          ? 'border-b border-white/15 bg-[#0A1222]/96 py-3 shadow-[0_8px_24px_rgba(4,10,24,0.6)]'
+          ? 'border-b border-white/15 bg-[#0A1222] py-3 shadow-[0_8px_24px_rgba(4,10,24,0.65)]'
           : 'bg-gradient-to-b from-[#0A1222]/92 via-[#0A1222]/60 to-transparent py-4'
       }`}
     >
@@ -93,7 +93,7 @@ export const Navbar = memo(function Navbar({ settings }: NavbarProps) {
       </div>
 
       {menuOpen && (
-        <div className="border-t border-white/15 bg-[#0C172E]/98 px-6 py-5 md:hidden">
+        <div className="border-t border-white/15 bg-[#0C172E] px-6 py-5 md:hidden">
           <div className="flex flex-col gap-4">
             {NAV_LINKS.map((item) => {
               const active = pathname === item.to;
