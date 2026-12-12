@@ -16,8 +16,11 @@ export class CinemaStageScene {
   private revealStartMs: number | null = null;
   private activeOnHome = true;
   private rafId = 0;
+  private lastFrameMs = performance.now();
   private isVisible = true;
   private isDisposed = false;
+  private readonly reducedMotionMql: MediaQueryList;
+  private reducedMotion = false;
   private readonly scrollRef: React.MutableRefObject<ScrollStateRef>;
   private readonly pointerRef: React.MutableRefObject<PointerCoords>;
   private readonly onContextLost: () => void;
@@ -39,6 +42,10 @@ export class CinemaStageScene {
     this.onRevealFinished = options.onRevealFinished;
     this.onContextLost = options.onContextLost;
 
+    this.reducedMotionMql = window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.reducedMotion = this.reducedMotionMql.matches;
+    this.reducedMotionMql.addEventListener('change', this.handleReducedMotionChange);
+
     if (options.bootComplete) {
       this.revealStartMs = performance.now();
     }
@@ -49,25 +56,21 @@ export class CinemaStageScene {
       alpha: true,
       powerPreference: 'high-performance',
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.2;
+    this.renderer.toneMapping = THREE.NoToneMapping;
 
     this.camera = new THREE.PerspectiveCamera(42, 1, 0.1, 45);
     this.camera.position.set(0, 0.05, 6.2);
 
-    const ambient = new THREE.AmbientLight(0xe0f2fe, 1.25);
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.7);
+    const hemiLight = new THREE.HemisphereLight(0x93c5fd, 0x1e293b, 1.55);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.9);
     keyLight.position.set(4, 5, 6);
-    const flareRim = new THREE.PointLight(0x38bdf8, 20, 24);
-    flareRim.position.set(1.5, 3.2, 3.4);
-    const cityAmber = new THREE.PointLight(0xfbbf24, 9, 18);
-    cityAmber.position.set(-4.5, -2.5, 2);
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.95);
+    rimLight.position.set(-4, 2, -2);
 
-    this.scene.add(ambient, keyLight, flareRim, cityAmber);
+    this.scene.add(hemiLight, keyLight, rimLight);
     this.scene.add(this.lens.group, this.drone.group);
 
-    const count = 90;
+    const count = 36;
     const positions = new Float32Array(count * 3);
     for (let i = 0; i < count; i += 1) {
       positions[i * 3] = (Math.random() - 0.5) * 14;
@@ -78,9 +81,10 @@ export class CinemaStageScene {
     geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     const mat = new THREE.PointsMaterial({
       color: 0x7dd3fc,
-      size: 0.045,
+      size: 2.2,
+      sizeAttenuation: false,
       transparent: true,
-      opacity: 0.34,
+      opacity: 0.28,
     });
     this.bokehPoints = new THREE.Points(geo, mat);
     this.scene.add(this.bokehPoints);
@@ -90,17 +94,46 @@ export class CinemaStageScene {
       options.canvas.clientWidth || window.innerWidth,
       options.canvas.clientHeight || window.innerHeight,
     );
-    this.startLoop();
+    this.wake();
   }
+
+  private readonly handleReducedMotionChange = (event: MediaQueryListEvent) => {
+    this.reducedMotion = event.matches;
+    this.wake();
+  };
 
   triggerReveal(): void {
     if (this.revealStartMs === null) {
       this.revealStartMs = performance.now();
     }
+    this.wake();
   }
 
   setRouteMode(activeOnHome: boolean): void {
     this.activeOnHome = activeOnHome;
+    if (!activeOnHome) {
+      this.sleep();
+      return;
+    }
+    this.wake();
+  }
+
+  wake(): void {
+    if (this.isDisposed || !this.isVisible || document.hidden || !this.activeOnHome) {
+      return;
+    }
+    const scroll = this.scrollRef.current;
+    const lensActive = scroll.heroExit < 0.96 || this.revealStartMs === null;
+    const droneActive = scroll.droneFocus > 0.03;
+    if ((lensActive || droneActive) && !this.rafId) {
+      this.lastFrameMs = performance.now();
+      this.startLoop();
+    }
+  }
+
+  private sleep(): void {
+    this.stopLoop();
+    this.renderer.clear();
   }
 
   private readonly handleContextLost = (event: Event) => {
@@ -111,8 +144,8 @@ export class CinemaStageScene {
 
   setVisible(visible: boolean): void {
     this.isVisible = visible;
-    if (visible && !this.isDisposed && !this.rafId) {
-      this.startLoop();
+    if (visible && !this.isDisposed) {
+      this.wake();
     } else if (!visible) {
       this.stopLoop();
     }
@@ -120,22 +153,28 @@ export class CinemaStageScene {
 
   resize(width: number, height: number): void {
     if (width <= 0 || height <= 0 || this.isDisposed) return;
+    const dprCap = width < 768 ? 1.05 : 1.15;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprCap));
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(width, height, false);
+    this.wake();
   }
 
   private startLoop(): void {
     if (this.rafId || this.isDisposed) return;
     const renderFrame = () => {
-      if (this.isDisposed || !this.isVisible || document.hidden) {
+      if (this.isDisposed || !this.isVisible || document.hidden || !this.activeOnHome) {
         this.rafId = 0;
+        if (!this.activeOnHome) this.renderer.clear();
         return;
       }
 
       const now = performance.now();
+      const dt = Math.min(0.05, Math.max(0.001, (now - this.lastFrameMs) * 0.001));
+      this.lastFrameMs = now;
       const elapsed = (now - this.startTime) * 0.001;
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const reduced = this.reducedMotion;
       const scroll = this.scrollRef.current;
       const pointer = this.pointerRef.current;
 
@@ -153,6 +192,18 @@ export class CinemaStageScene {
         this.onRevealFinished();
       }
 
+      // Dormir WebGL automáticamente fuera del Hero y Tour 3D para ahorrar 100% GPU
+      const anyActive3D =
+        this.revealStartMs === null ||
+        heroOpen < 0.99 ||
+        scroll.heroExit < 0.96 ||
+        scroll.droneFocus > 0.03;
+
+      if (!anyActive3D) {
+        this.sleep();
+        return;
+      }
+
       const lensOpenness = heroOpen + scroll.heroExit * 0.08;
 
       this.lens.update({
@@ -161,6 +212,7 @@ export class CinemaStageScene {
         pointerY: reduced ? 0 : pointer.y,
         heroExit: scroll.heroExit,
         time: elapsed,
+        dt,
         aspect: this.camera.aspect,
         visibleOnRoute: this.activeOnHome,
       });
@@ -173,6 +225,7 @@ export class CinemaStageScene {
         pointerX: reduced ? 0 : pointer.x,
         pointerY: reduced ? 0 : pointer.y,
         time: elapsed,
+        dt,
         aspect: this.camera.aspect,
         visibleOnRoute: this.activeOnHome,
       });
@@ -197,6 +250,7 @@ export class CinemaStageScene {
   dispose(): void {
     this.isDisposed = true;
     this.stopLoop();
+    this.reducedMotionMql.removeEventListener('change', this.handleReducedMotionChange);
     this.renderer.domElement.removeEventListener('webglcontextlost', this.handleContextLost);
 
     this.scene.traverse((obj) => {

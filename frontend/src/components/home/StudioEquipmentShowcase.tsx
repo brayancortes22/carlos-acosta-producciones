@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Aperture, ArrowRight, Film, Layers, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { PortfolioItem } from '../../types/studio';
@@ -33,7 +34,9 @@ const GEAR_ITEMS = [
   },
 ];
 
-export function StudioEquipmentShowcase({ featuredItems }: StudioEquipmentShowcaseProps) {
+export const StudioEquipmentShowcase = memo(function StudioEquipmentShowcase({
+  featuredItems,
+}: StudioEquipmentShowcaseProps) {
   return (
     <section className="relative z-20 mx-auto max-w-7xl px-6 pb-16 pt-4">
       <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
@@ -68,7 +71,7 @@ export function StudioEquipmentShowcase({ featuredItems }: StudioEquipmentShowca
                   width={320}
                   height={240}
                   decoding="async"
-                  className="max-h-36 w-auto object-contain drop-shadow-[0_14px_26px_rgba(0,0,0,0.65)]"
+                  className="max-h-36 w-auto object-contain"
                 />
               </div>
               <span className="font-tech inline-flex items-center gap-1.5 text-[10px] uppercase tracking-widest text-[#38BDF8]">
@@ -82,4 +85,4 @@ export function StudioEquipmentShowcase({ featuredItems }: StudioEquipmentShowca
       </div>
     </section>
   );
-}
+});

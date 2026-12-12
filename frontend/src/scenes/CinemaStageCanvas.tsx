@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { usePointerParallax } from '../hooks/usePointerParallax';
 import type { ScrollStateRef } from '../hooks/useScrollStage';
 import { CinemaStageScene } from './CinemaStageScene';
@@ -9,7 +9,7 @@ interface CinemaStageCanvasProps {
   scrollRef: React.MutableRefObject<ScrollStateRef>;
 }
 
-export function CinemaStageCanvas({
+export const CinemaStageCanvas = memo(function CinemaStageCanvas({
   bootComplete,
   activeOnHome,
   scrollRef,
@@ -52,16 +52,9 @@ export function CinemaStageCanvas({
     });
     resizeObserver.observe(container);
 
-    const visibilityObserver = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        if (entry && stage) {
-          stage.setVisible(entry.isIntersecting && !document.hidden);
-        }
-      },
-      { threshold: 0.01 },
-    );
-    visibilityObserver.observe(container);
+    scrollRef.current.onUpdate = () => {
+      stage?.wake();
+    };
 
     const onVisibilityChange = () => {
       stage?.setVisible(!document.hidden);
@@ -69,8 +62,8 @@ export function CinemaStageCanvas({
     document.addEventListener('visibilitychange', onVisibilityChange);
 
     return () => {
+      scrollRef.current.onUpdate = undefined;
       document.removeEventListener('visibilitychange', onVisibilityChange);
-      visibilityObserver.disconnect();
       resizeObserver.disconnect();
       stage?.dispose();
       sceneRef.current = null;
@@ -94,7 +87,7 @@ export function CinemaStageCanvas({
     <div
       ref={containerRef}
       aria-hidden="true"
-      className={`pointer-events-none fixed inset-0 overflow-hidden transition-[z-index] ${layerZ}`}
+      className={`pointer-events-none fixed inset-0 overflow-hidden ${layerZ}`}
     >
       {fallbackActive ? (
         <div
@@ -106,4 +99,4 @@ export function CinemaStageCanvas({
       )}
     </div>
   );
-}
+});

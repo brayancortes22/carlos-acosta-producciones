@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Lock, Menu, X } from 'lucide-react';
 import type { SiteSettings } from '../types/studio';
@@ -14,7 +14,7 @@ const NAV_LINKS = [
   { to: '/agendar', label: 'Costos y Agenda' },
 ];
 
-export function Navbar({ settings }: NavbarProps) {
+export const Navbar = memo(function Navbar({ settings }: NavbarProps) {
   const { pathname } = useLocation();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -30,9 +30,9 @@ export function Navbar({ settings }: NavbarProps) {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
+      className={`fixed inset-x-0 top-0 z-40 transition-colors duration-200 ${
         scrolled
-          ? 'border-b border-white/15 bg-[#0A1222]/92 py-3 backdrop-blur-xl'
+          ? 'border-b border-white/15 bg-[#0A1222]/96 py-3 shadow-[0_8px_24px_rgba(4,10,24,0.6)]'
           : 'bg-gradient-to-b from-[#0A1222]/92 via-[#0A1222]/60 to-transparent py-4'
       }`}
     >
@@ -93,7 +93,7 @@ export function Navbar({ settings }: NavbarProps) {
       </div>
 
       {menuOpen && (
-        <div className="border-t border-white/15 bg-[#0C172E]/96 px-6 py-5 backdrop-blur-xl md:hidden">
+        <div className="border-t border-white/15 bg-[#0C172E]/98 px-6 py-5 md:hidden">
           <div className="flex flex-col gap-4">
             {NAV_LINKS.map((item) => {
               const active = pathname === item.to;
@@ -123,4 +123,4 @@ export function Navbar({ settings }: NavbarProps) {
       )}
     </header>
   );
-}
+});

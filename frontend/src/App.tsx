@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import {
   BrowserRouter,
   Navigate,
@@ -12,14 +12,23 @@ import { Footer } from './components/Footer';
 import { LegalPage } from './components/LegalPages';
 import { Navbar } from './components/Navbar';
 import { useScrollStage } from './hooks/useScrollStage';
-import { AboutPage } from './pages/AboutPage';
-import { BookingPage } from './pages/BookingPage';
-import { CatalogPage } from './pages/CatalogPage';
-import { CmsAdminPage } from './pages/CmsAdminPage';
 import { HomePage } from './pages/HomePage';
 import { CinemaStageCanvas } from './scenes/CinemaStageCanvas';
 import { ThreeErrorBoundary } from './scenes/ThreeErrorBoundary';
 import type { PortfolioItem, ServiceItem, SiteSettings } from './types/studio';
+
+const CatalogPage = lazy(() =>
+  import('./pages/CatalogPage').then((m) => ({ default: m.CatalogPage })),
+);
+const AboutPage = lazy(() =>
+  import('./pages/AboutPage').then((m) => ({ default: m.AboutPage })),
+);
+const BookingPage = lazy(() =>
+  import('./pages/BookingPage').then((m) => ({ default: m.BookingPage })),
+);
+const CmsAdminPage = lazy(() =>
+  import('./pages/CmsAdminPage').then((m) => ({ default: m.CmsAdminPage })),
+);
 
 function StudioRouterShell() {
   const { pathname } = useLocation();
@@ -28,6 +37,8 @@ function StudioRouterShell() {
   const [portfolio, setPortfolio] = useState<PortfolioItem[]>([]);
   const [bootComplete, setBootComplete] = useState(false);
   const [overrideDroneStep, setOverrideDroneStep] = useState<number | null>(null);
+  const hasLoadedRef = useRef(false);
+  const prevAdminRef = useRef(false);
 
   const { scrollRef, activeFlightStep } = useScrollStage(overrideDroneStep);
 
@@ -37,12 +48,19 @@ function StudioRouterShell() {
         setSettings(siteRes.settings);
         setServices(siteRes.services);
         setPortfolio(portRes.items);
+        hasLoadedRef.current = true;
       })
       .catch(() => undefined);
   }, []);
 
   useEffect(() => {
-    refreshPublicData();
+    const isNowAdmin = pathname.startsWith('/admin');
+    const leftAdmin = prevAdminRef.current && !isNowAdmin;
+    prevAdminRef.current = isNowAdmin;
+
+    if (!hasLoadedRef.current || leftAdmin) {
+      refreshPublicData();
+    }
   }, [refreshPublicData, pathname]);
 
   useEffect(() => {
@@ -78,36 +96,38 @@ function StudioRouterShell() {
       {!isAdminRoute && <Navbar settings={settings} />}
 
       <main>
-        <Routes>
-          <Route
-            path="/"
-            element={
-              <HomePage
-                settings={settings}
-                services={services}
-                portfolio={portfolio}
-                activeDroneStep={activeFlightStep}
-                onFocusDroneStep={setOverrideDroneStep}
-              />
-            }
-          />
-          <Route path="/catalogo" element={<CatalogPage items={portfolio} />} />
-          <Route path="/quienes-somos" element={<AboutPage settings={settings} />} />
-          <Route
-            path="/agendar"
-            element={<BookingPage services={services} settings={settings} />}
-          />
-          <Route path="/admin" element={<CmsAdminPage />} />
-          <Route
-            path="/privacidad"
-            element={<LegalPage settings={settings} mode="privacy" />}
-          />
-          <Route
-            path="/terminos"
-            element={<LegalPage settings={settings} mode="terms" />}
-          />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <Suspense fallback={<div className="min-h-[60vh]" />}>
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <HomePage
+                  settings={settings}
+                  services={services}
+                  portfolio={portfolio}
+                  activeDroneStep={activeFlightStep}
+                  onFocusDroneStep={setOverrideDroneStep}
+                />
+              }
+            />
+            <Route path="/catalogo" element={<CatalogPage items={portfolio} />} />
+            <Route path="/quienes-somos" element={<AboutPage settings={settings} />} />
+            <Route
+              path="/agendar"
+              element={<BookingPage services={services} settings={settings} />}
+            />
+            <Route path="/admin" element={<CmsAdminPage />} />
+            <Route
+              path="/privacidad"
+              element={<LegalPage settings={settings} mode="privacy" />}
+            />
+            <Route
+              path="/terminos"
+              element={<LegalPage settings={settings} mode="terms" />}
+            />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
       </main>
 
       {!isAdminRoute && <Footer settings={settings} />}

@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { ArrowRight, Calendar, Images } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { SiteSettings } from '../types/studio';
@@ -6,7 +7,7 @@ interface HeroLensSectionProps {
   settings: SiteSettings;
 }
 
-export function HeroLensSection({ settings }: HeroLensSectionProps) {
+export const HeroLensSection = memo(function HeroLensSection({ settings }: HeroLensSectionProps) {
   const title =
     settings.hero_title || 'Cine aéreo, óptica precisa y marca en movimiento';
   const subtitle =
@@ -36,11 +37,11 @@ export function HeroLensSection({ settings }: HeroLensSectionProps) {
       >
         <div className="mx-auto flex h-full max-w-7xl flex-col justify-between px-4">
           <div className="flex items-center justify-between text-[10px] font-tech tracking-[0.22em] text-sky-200/75">
-            <span className="inline-flex items-center gap-2 rounded-md border border-white/15 bg-[#0A1222]/60 px-2.5 py-1 backdrop-blur-sm">
+            <span className="inline-flex items-center gap-2 rounded-md border border-white/15 bg-[#0A1222]/85 px-2.5 py-1">
               <span className="h-2 w-2 animate-pulse rounded-full bg-rose-500" />
               REC · 4K 60FPS · RAW
             </span>
-            <span className="rounded-md border border-white/15 bg-[#0A1222]/60 px-2.5 py-1 backdrop-blur-sm">
+            <span className="rounded-md border border-white/15 bg-[#0A1222]/85 px-2.5 py-1">
               24MM · F/1.4 · ISO 400
             </span>
           </div>
@@ -58,7 +59,8 @@ export function HeroLensSection({ settings }: HeroLensSectionProps) {
         aria-hidden="true"
         width={300}
         height={240}
-        className="pointer-events-none absolute left-3 top-20 z-15 w-20 rotate-[-10deg] object-contain opacity-90 drop-shadow-[0_18px_30px_rgba(0,0,0,0.75)] sm:left-8 sm:top-28 sm:w-44 lg:w-52"
+        decoding="async"
+        className="pointer-events-none absolute left-3 top-20 z-15 w-20 rotate-[-10deg] object-contain opacity-90 sm:left-8 sm:top-28 sm:w-44 lg:w-52"
       />
       <img
         src="/assets/props/studio-led.webp"
@@ -66,7 +68,8 @@ export function HeroLensSection({ settings }: HeroLensSectionProps) {
         aria-hidden="true"
         width={260}
         height={240}
-        className="pointer-events-none absolute right-3 top-20 z-15 w-20 rotate-[12deg] object-contain opacity-90 drop-shadow-[0_18px_30px_rgba(0,0,0,0.75)] sm:right-8 sm:top-[44%] sm:w-40 lg:w-44"
+        decoding="async"
+        className="pointer-events-none absolute right-3 top-20 z-15 w-20 rotate-[12deg] object-contain opacity-90 sm:right-8 sm:top-[44%] sm:w-40 lg:w-44"
       />
       <img
         src="/assets/props/clapperboard.webp"
@@ -74,7 +77,8 @@ export function HeroLensSection({ settings }: HeroLensSectionProps) {
         aria-hidden="true"
         width={260}
         height={220}
-        className="pointer-events-none absolute bottom-6 left-3 z-15 w-20 rotate-[8deg] object-contain opacity-90 drop-shadow-[0_18px_30px_rgba(0,0,0,0.75)] sm:bottom-12 sm:left-10 sm:w-40 lg:w-46"
+        decoding="async"
+        className="pointer-events-none absolute bottom-6 left-3 z-15 w-20 rotate-[8deg] object-contain opacity-90 sm:bottom-12 sm:left-10 sm:w-40 lg:w-46"
       />
       <img
         src="/assets/props/cinema-lens.webp"
@@ -82,20 +86,21 @@ export function HeroLensSection({ settings }: HeroLensSectionProps) {
         aria-hidden="true"
         width={280}
         height={240}
-        className="pointer-events-none absolute bottom-6 right-3 z-15 w-20 rotate-[-10deg] object-contain opacity-90 drop-shadow-[0_18px_30px_rgba(0,0,0,0.75)] sm:bottom-12 sm:right-12 sm:w-40 lg:w-48"
+        decoding="async"
+        className="pointer-events-none absolute bottom-6 right-3 z-15 w-20 rotate-[-10deg] object-contain opacity-90 sm:bottom-12 sm:right-12 sm:w-40 lg:w-48"
       />
 
       <div className="relative z-20 mx-auto flex max-w-4xl flex-col items-center px-5 text-center">
-        <span className="font-tech mb-5 inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-[#38BDF8]/45 bg-[#0D1A33]/90 px-4 py-1.5 text-[10px] uppercase tracking-[0.18em] text-[#7DD3FC] shadow-lg backdrop-blur-md sm:text-xs">
+        <span className="font-tech mb-5 inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-[#38BDF8]/45 bg-[#0D1A33]/95 px-4 py-1.5 text-[10px] uppercase tracking-[0.18em] text-[#7DD3FC] shadow-lg sm:text-xs">
           <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#38BDF8]" />
           C.A PRODUCCIONES · CINE &amp; DRONES 4K
         </span>
 
-        <h1 className="font-display rounded-3xl bg-[#091224]/35 px-4 py-2 text-[2.1rem] font-bold leading-[1.08] tracking-tight text-white drop-shadow-[0_6px_28px_rgba(4,10,24,0.95)] sm:text-5xl lg:text-[4rem]">
+        <h1 className="font-display rounded-3xl bg-[#091224]/55 px-4 py-2 text-[2.1rem] font-bold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[4rem]">
           {title}
         </h1>
 
-        <p className="mt-4 max-w-2xl rounded-2xl bg-[#091224]/55 px-4 py-2.5 text-sm leading-relaxed text-slate-100 backdrop-blur-[2px] sm:text-lg">
+        <p className="mt-4 max-w-2xl rounded-2xl bg-[#091224]/75 px-4 py-2.5 text-sm leading-relaxed text-slate-100 sm:text-lg">
           {subtitle}
         </p>
 
@@ -127,4 +132,4 @@ export function HeroLensSection({ settings }: HeroLensSectionProps) {
       </div>
     </section>
   );
-}
+});

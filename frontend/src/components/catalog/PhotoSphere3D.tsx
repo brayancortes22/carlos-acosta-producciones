@@ -82,8 +82,14 @@ export function PhotoSphere3D({ items, onSelectItem }: PhotoSphere3DProps) {
     let movedPx = 0;
     let pendingSlotIdx: number | null = null;
     let rafId = 0;
+    const lastDims: string[] = [];
 
     const render = () => {
+      if (document.hidden) {
+        rafId = 0;
+        return;
+      }
+
       if (!dragging) {
         state.dragX += state.velX;
         state.dragY = Math.max(-32, Math.min(32, state.dragY + state.velY));
@@ -109,19 +115,27 @@ export function PhotoSphere3D({ items, onSelectItem }: PhotoSphere3DProps) {
 
       for (let i = 0; i < slots.length; i += 1) {
         const slot = slots[i]!;
-        const y1 = slot.uy * cx - slot.uz * spx;
         const z1 = slot.uy * spx + slot.uz * cx;
         const zf = -slot.ux * spy + z1 * cy;
-        void y1;
 
         const base = 0.16 + 0.84 * Math.pow((zf + 1) / 2, 0.85);
         const dim = (1 - base).toFixed(2);
-        const wash = washRefs.current[i];
-        if (wash) wash.style.backgroundColor = `rgba(4,6,10,${dim})`;
+        if (lastDims[i] !== dim) {
+          lastDims[i] = dim;
+          const wash = washRefs.current[i];
+          if (wash) wash.style.backgroundColor = `rgba(4,6,10,${dim})`;
+        }
       }
 
       rafId = window.requestAnimationFrame(render);
     };
+
+    const onVisibilityChange = () => {
+      if (!document.hidden && !rafId) {
+        rafId = window.requestAnimationFrame(render);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
 
     const stage = stageRef.current;
     const onPointerDown = (event: PointerEvent) => {
@@ -170,6 +184,7 @@ export function PhotoSphere3D({ items, onSelectItem }: PhotoSphere3DProps) {
     rafId = window.requestAnimationFrame(render);
 
     return () => {
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       stage?.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);

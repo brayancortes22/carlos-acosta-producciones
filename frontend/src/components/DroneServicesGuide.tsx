@@ -117,7 +117,7 @@ export function DroneServicesGuide({
               <article
                 className={`curatorial-card card-glow-mesh relative z-[6] lg:z-20 rounded-3xl p-6 sm:p-8 lg:col-span-6 ${
                   isRightAligned ? 'lg:order-2' : 'lg:order-1'
-                } ${active ? 'border-[#38BDF8]/75 shadow-[0_0_45px_rgba(56,189,248,0.2)]' : ''}`}
+                } ${active ? 'border-[#38BDF8]/80' : ''}`}
               >
                 <div className="mb-4 flex items-center justify-between gap-3">
                   <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#38BDF8]/40 bg-[#38BDF8]/15 text-[#7DD3FC]">

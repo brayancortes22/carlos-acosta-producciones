@@ -1,3 +1,5 @@
+import { memo } from 'react';
+
 const MARQUEE_ITEMS = [
   'FILMACIONES 4K',
   'DRONES FPV & CINEMA',
@@ -8,13 +10,13 @@ const MARQUEE_ITEMS = [
   'COLOR GRADING PRO',
 ];
 
-export function StudioMarqueeBanner() {
+export const StudioMarqueeBanner = memo(function StudioMarqueeBanner() {
   const repeated = [...MARQUEE_ITEMS, ...MARQUEE_ITEMS];
 
   return (
     <div
       aria-hidden="true"
-      className="relative z-20 overflow-hidden border-y border-sky-400/20 bg-[#101D36]/90 py-3.5 backdrop-blur-md"
+      className="relative z-20 overflow-hidden border-y border-sky-400/20 bg-[#101D36] py-3.5"
     >
       <div className="animate-studio-marquee flex w-max items-center gap-8 whitespace-nowrap">
         {repeated.map((label, idx) => (
@@ -29,4 +31,4 @@ export function StudioMarqueeBanner() {
       </div>
     </div>
   );
-}
+});

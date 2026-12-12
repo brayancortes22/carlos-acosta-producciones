@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef } from 'react';
 import { Mail, MapPin, MessageCircle, Phone, Share2 } from 'lucide-react';
 import type { SiteSettings } from '../types/studio';
 import { buildWhatsAppUrl } from '../utils/format';
@@ -8,17 +8,39 @@ interface FounderZDepthSectionProps {
 }
 
 export function FounderZDepthSection({ settings }: FounderZDepthSectionProps) {
-  const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const backdropRef = useRef<HTMLDivElement>(null);
+  const cutoutRef = useRef<HTMLImageElement>(null);
+  const boxRectRef = useRef<DOMRect | null>(null);
+  const reducedMotionRef = useRef(false);
 
-  const handleMove = (event: React.MouseEvent<HTMLDivElement>) => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    const nx = (event.clientX - rect.left) / rect.width - 0.5;
-    const ny = (event.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ x: nx, y: ny });
+  const handleEnter = (event: React.MouseEvent<HTMLDivElement>) => {
+    reducedMotionRef.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    boxRectRef.current = event.currentTarget.getBoundingClientRect();
   };
 
-  const resetTilt = () => setTilt({ x: 0, y: 0 });
+  const handleMove = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (reducedMotionRef.current) return;
+    const rect = boxRectRef.current ?? event.currentTarget.getBoundingClientRect();
+    boxRectRef.current = rect;
+    const nx = (event.clientX - rect.left) / Math.max(rect.width, 1) - 0.5;
+    const ny = (event.clientY - rect.top) / Math.max(rect.height, 1) - 0.5;
+    if (backdropRef.current) {
+      backdropRef.current.style.transform = `translate3d(${(nx * -14).toFixed(1)}px, ${(ny * -14).toFixed(1)}px, 0) scale(1.06)`;
+    }
+    if (cutoutRef.current) {
+      cutoutRef.current.style.transform = `translate3d(calc(50% + ${(nx * 16).toFixed(1)}px), ${(ny * 10).toFixed(1)}px, 0)`;
+    }
+  };
+
+  const resetTilt = () => {
+    boxRectRef.current = null;
+    if (backdropRef.current) {
+      backdropRef.current.style.transform = 'translate3d(0px, 0px, 0) scale(1.06)';
+    }
+    if (cutoutRef.current) {
+      cutoutRef.current.style.transform = 'translate3d(50%, 0px, 0)';
+    }
+  };
 
   const founderName = settings.founder_name || 'Carlos Eduardo Acosta';
   const founderBio =
@@ -42,17 +64,19 @@ export function FounderZDepthSection({ settings }: FounderZDepthSectionProps) {
       <div className="curatorial-card grid grid-cols-1 items-center gap-10 overflow-hidden rounded-3xl p-6 sm:p-10 lg:grid-cols-12">
         {/* Escenario Nano Banana Multi-Capa Z-Depth */}
         <div
+          onMouseEnter={handleEnter}
           onMouseMove={handleMove}
           onMouseLeave={resetTilt}
           className="relative h-[420px] overflow-hidden rounded-2xl border border-white/10 bg-[#05080F] lg:col-span-6 sm:h-[480px]"
         >
           {/* Capa 0: Placa aérea nocturna con parallax inverso */}
           <div
+            ref={backdropRef}
             aria-hidden="true"
             className="absolute -inset-6 bg-cover bg-center transition-transform duration-300 ease-out"
             style={{
               backgroundImage: "url('/assets/aerial-night-plate.webp')",
-              transform: `translate3d(${tilt.x * -14}px, ${tilt.y * -14}px, 0) scale(1.06)`,
+              transform: 'translate3d(0px, 0px, 0) scale(1.06)',
             }}
           />
           <div
@@ -62,14 +86,15 @@ export function FounderZDepthSection({ settings }: FounderZDepthSectionProps) {
 
           {/* Capa 1: Cutout transparente de Carlos Acosta + Dron */}
           <img
+            ref={cutoutRef}
             src="/assets/carlos-drone-cutout.webp"
             alt={`${founderName} sosteniendo dron cinematográfico y control remoto`}
             width={864}
             height={1152}
             decoding="async"
-            className="pointer-events-none absolute bottom-0 right-1/2 h-[92%] w-auto max-w-none translate-x-1/2 object-contain drop-shadow-[0_18px_38px_rgba(0,0,0,0.85)] transition-transform duration-300 ease-out"
+            className="pointer-events-none absolute bottom-0 right-1/2 h-[92%] w-auto max-w-none translate-x-1/2 object-contain transition-transform duration-300 ease-out"
             style={{
-              transform: `translate3d(calc(50% + ${tilt.x * 16}px), ${tilt.y * 10}px, 0)`,
+              transform: 'translate3d(50%, 0px, 0)',
             }}
           />
 

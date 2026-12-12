@@ -22,27 +22,27 @@ export class DroneGuideRig {
   private readonly gimbalCam: THREE.Group;
 
   constructor() {
-    const bodyMat = new THREE.MeshStandardMaterial({
+    const bodyMat = new THREE.MeshPhongMaterial({
       color: 0xe2e8f0,
-      metalness: 0.42,
-      roughness: 0.25,
+      specular: 0x94a3b8,
+      shininess: 48,
     });
-    const armMat = new THREE.MeshStandardMaterial({
+    const armMat = new THREE.MeshPhongMaterial({
       color: 0x64748b,
-      metalness: 0.78,
-      roughness: 0.28,
+      specular: 0xcbd5e1,
+      shininess: 65,
     });
-    const ductMat = new THREE.MeshStandardMaterial({
+    const ductMat = new THREE.MeshPhongMaterial({
       color: 0xf8fafc,
-      metalness: 0.35,
-      roughness: 0.32,
+      specular: 0x7dd3fc,
+      shininess: 42,
     });
     const cyanLedMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
     const amberLedMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
-    const bladeMat = new THREE.MeshStandardMaterial({
+    const bladeMat = new THREE.MeshPhongMaterial({
       color: 0xf1f5f9,
-      metalness: 0.55,
-      roughness: 0.18,
+      specular: 0xffffff,
+      shininess: 70,
     });
     const blurDiscMat = new THREE.MeshBasicMaterial({
       color: 0x38bdf8,
@@ -55,7 +55,7 @@ export class DroneGuideRig {
     this.group.add(hull);
 
     const topCanopy = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.24, 0.38, 0.15, 20),
+      new THREE.CylinderGeometry(0.24, 0.38, 0.15, 14),
       armMat,
     );
     topCanopy.position.set(0, 0.16, -0.05);
@@ -74,13 +74,13 @@ export class DroneGuideRig {
 
     const camHousing = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.24, 0.32), armMat);
     const camLens = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.095, 0.105, 0.18, 24),
-      new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.9, roughness: 0.12 }),
+      new THREE.CylinderGeometry(0.095, 0.105, 0.18, 16),
+      new THREE.MeshPhongMaterial({ color: 0x0f172a, specular: 0x7dd3fc, shininess: 95 }),
     );
     camLens.rotation.x = Math.PI / 2;
     camLens.position.z = 0.17;
 
-    const camRing = new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.015, 12, 32), cyanLedMat);
+    const camRing = new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.015, 8, 20), cyanLedMat);
     camRing.position.z = 0.26;
 
     this.gimbalCam.add(camHousing, camLens, camRing);
@@ -101,14 +101,14 @@ export class DroneGuideRig {
       this.group.add(arm);
 
       const motorPod = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.12, 0.13, 0.16, 18),
+        new THREE.CylinderGeometry(0.12, 0.13, 0.16, 12),
         bodyMat,
       );
       motorPod.position.set(ax, ay + 0.04, az);
       this.group.add(motorPod);
 
       const ductGuard = new THREE.Mesh(
-        new THREE.TorusGeometry(0.47, 0.024, 14, 48),
+        new THREE.TorusGeometry(0.47, 0.024, 8, 28),
         ductMat,
       );
       ductGuard.rotation.x = Math.PI / 2;
@@ -120,7 +120,7 @@ export class DroneGuideRig {
 
       const propBlade = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.016, 0.085), bladeMat);
       const propCross = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.016, 0.78), bladeMat);
-      const blurDisc = new THREE.Mesh(new THREE.RingGeometry(0.14, 0.44, 32), blurDiscMat);
+      const blurDisc = new THREE.Mesh(new THREE.RingGeometry(0.14, 0.44, 20), blurDiscMat);
       blurDisc.rotation.x = -Math.PI / 2;
       rotorGroup.add(propBlade, propCross, blurDisc);
 
@@ -140,6 +140,7 @@ export class DroneGuideRig {
     pointerX: number;
     pointerY: number;
     time: number;
+    dt: number;
     aspect: number;
     visibleOnRoute: boolean;
   }): void {
@@ -189,9 +190,9 @@ export class DroneGuideRig {
     }
 
     const prevX = this.group.position.x;
-    this.group.position.x = THREE.MathUtils.damp(this.group.position.x, targetX, 4.4, 0.016);
-    this.group.position.y = THREE.MathUtils.damp(this.group.position.y, targetY, 4.4, 0.016);
-    this.group.position.z = THREE.MathUtils.damp(this.group.position.z, targetZ, 4.4, 0.016);
+    this.group.position.x = THREE.MathUtils.damp(this.group.position.x, targetX, 4.4, options.dt);
+    this.group.position.y = THREE.MathUtils.damp(this.group.position.y, targetY, 4.4, options.dt);
+    this.group.position.z = THREE.MathUtils.damp(this.group.position.z, targetZ, 4.4, options.dt);
 
     const velocityX = targetX - prevX;
     const bankZ = THREE.MathUtils.clamp(-velocityX * 0.18, -0.32, 0.32);
@@ -200,15 +201,15 @@ export class DroneGuideRig {
       this.group.rotation.y,
       targetRotY + (isMobile ? 0 : options.pointerX * 0.2),
       4.5,
-      0.016,
+      options.dt,
     );
     this.group.rotation.x = THREE.MathUtils.damp(
       this.group.rotation.x,
       (isMobile && !isHeroFlight ? 0.32 : 0.22) - (isMobile ? 0 : options.pointerY * 0.12),
       4.5,
-      0.016,
+      options.dt,
     );
-    this.group.rotation.z = THREE.MathUtils.damp(this.group.rotation.z, bankZ, 5, 0.016);
+    this.group.rotation.z = THREE.MathUtils.damp(this.group.rotation.z, bankZ, 5, options.dt);
 
     this.gimbalCam.rotation.y = isMobile ? 0 : options.pointerX * 0.26;
     this.gimbalCam.rotation.x = isMobile ? -0.22 : -options.pointerY * 0.18;

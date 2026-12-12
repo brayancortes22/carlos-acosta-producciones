@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { ServiceCategory } from '../../types/studio';
 
 interface DroneStationStageProps {
@@ -48,7 +49,7 @@ const STAGE_THEMES: Record<
   },
 };
 
-export function DroneStationStage({
+export const DroneStationStage = memo(function DroneStationStage({
   category,
   index,
   active,
@@ -59,10 +60,10 @@ export function DroneStationStage({
   return (
     <div
       aria-hidden="true"
-      className={`relative z-[5] hidden aspect-[16/10] w-full overflow-hidden rounded-3xl border transition-all duration-500 lg:block ${
+      className={`relative z-[5] hidden aspect-[16/10] w-full overflow-hidden rounded-3xl border transition-colors duration-300 lg:block ${
         active
-          ? 'border-[#38BDF8]/55 bg-[#0D1A33]/70 shadow-[0_0_55px_rgba(56,189,248,0.18)]'
-          : 'border-white/10 bg-[#0B152A]/50'
+          ? 'border-[#38BDF8]/65 bg-[#0D1A33]/85'
+          : 'border-white/10 bg-[#0B152A]/65'
       }`}
     >
       {theme.backdropImg && (
@@ -96,7 +97,8 @@ export function DroneStationStage({
           alt=""
           width={240}
           height={180}
-          className="absolute bottom-6 left-7 w-36 -rotate-6 object-contain opacity-75 drop-shadow-[0_14px_24px_rgba(0,0,0,0.75)]"
+          decoding="async"
+          className="absolute bottom-6 left-7 w-36 -rotate-6 object-contain opacity-80"
         />
       )}
       {theme.secondaryProp && (
@@ -105,7 +107,8 @@ export function DroneStationStage({
           alt=""
           width={200}
           height={160}
-          className="absolute right-7 top-12 w-28 rotate-6 object-contain opacity-65 drop-shadow-[0_14px_24px_rgba(0,0,0,0.75)]"
+          decoding="async"
+          className="absolute right-7 top-12 w-28 rotate-6 object-contain opacity-75"
         />
       )}
 
@@ -141,4 +144,4 @@ export function DroneStationStage({
       </div>
     </div>
   );
-}
+});

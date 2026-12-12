@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Facebook, Instagram, Mail, MessageCircle, Phone, Youtube } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { SiteSettings } from '../types/studio';
@@ -7,7 +8,7 @@ interface FooterProps {
   settings: SiteSettings;
 }
 
-export function Footer({ settings }: FooterProps) {
+export const Footer = memo(function Footer({ settings }: FooterProps) {
   const brandName = settings.brand_name || 'Carlos Acosta Producciones';
   const email = settings.email || 'acostamedinacarloseduardo@gmail.com';
   const phone = settings.phone_display || '+57 319 231 63 21';
@@ -168,4 +169,4 @@ export function Footer({ settings }: FooterProps) {
       </div>
     </footer>
   );
-}
+});

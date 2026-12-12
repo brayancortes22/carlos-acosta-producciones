@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 
 interface StudioPreloaderOverlayProps {
@@ -6,7 +6,7 @@ interface StudioPreloaderOverlayProps {
   brandName?: string;
 }
 
-export function StudioPreloaderOverlay({
+export const StudioPreloaderOverlay = memo(function StudioPreloaderOverlay({
   onBootComplete,
   brandName = 'Carlos Acosta Producciones',
 }: StudioPreloaderOverlayProps) {
@@ -111,4 +111,4 @@ export function StudioPreloaderOverlay({
       </div>
     </>
   );
-}
+});

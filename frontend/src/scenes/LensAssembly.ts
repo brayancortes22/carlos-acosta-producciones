@@ -9,15 +9,15 @@ export class LensAssembly {
 
   constructor() {
     // Acabado Aluminio Grafito-Azulado de óptica cinema (cero negro plano)
-    const barrelMat = new THREE.MeshStandardMaterial({
+    const barrelMat = new THREE.MeshPhongMaterial({
       color: 0x1e293b,
-      metalness: 0.78,
-      roughness: 0.28,
+      specular: 0x64748b,
+      shininess: 55,
     });
-    const trimMat = new THREE.MeshStandardMaterial({
+    const trimMat = new THREE.MeshPhongMaterial({
       color: 0x475569,
-      metalness: 0.88,
-      roughness: 0.18,
+      specular: 0xe2e8f0,
+      shininess: 85,
     });
     const flareMat = new THREE.MeshBasicMaterial({
       color: 0x38bdf8,
@@ -26,7 +26,7 @@ export class LensAssembly {
     });
 
     const outerBarrel = new THREE.Mesh(
-      new THREE.CylinderGeometry(2.22, 2.4, 1.3, 72, 1, true),
+      new THREE.CylinderGeometry(2.22, 2.4, 1.3, 40, 1, true),
       barrelMat,
     );
     outerBarrel.rotation.x = Math.PI / 2;
@@ -34,11 +34,11 @@ export class LensAssembly {
     this.group.add(outerBarrel);
 
     const housingMask = new THREE.Mesh(
-      new THREE.RingGeometry(1.94, 2.42, 80),
-      new THREE.MeshStandardMaterial({
+      new THREE.RingGeometry(1.94, 2.42, 48),
+      new THREE.MeshPhongMaterial({
         color: 0x132038,
-        metalness: 0.7,
-        roughness: 0.3,
+        specular: 0x475569,
+        shininess: 50,
         side: THREE.DoubleSide,
       }),
     );
@@ -47,7 +47,7 @@ export class LensAssembly {
 
     // Velo de obturador inicial cuando el lente está cerrado
     this.shutterBackdrop = new THREE.Mesh(
-      new THREE.CircleGeometry(1.95, 64),
+      new THREE.CircleGeometry(1.95, 36),
       new THREE.MeshBasicMaterial({
         color: 0x0a1222,
         transparent: true,
@@ -58,33 +58,33 @@ export class LensAssembly {
     this.group.add(this.shutterBackdrop);
 
     // Bisel metálico frontal
-    const bezel = new THREE.Mesh(new THREE.TorusGeometry(2.08, 0.13, 24, 96), trimMat);
+    const bezel = new THREE.Mesh(new THREE.TorusGeometry(2.08, 0.13, 14, 48), trimMat);
     bezel.position.z = 0.27;
     this.group.add(bezel);
 
     // Anillo moleteado de enfoque
     this.focusRing = new THREE.Mesh(
-      new THREE.TorusGeometry(2.22, 0.075, 16, 80),
-      new THREE.MeshStandardMaterial({
+      new THREE.TorusGeometry(2.22, 0.075, 10, 44),
+      new THREE.MeshPhongMaterial({
         color: 0x334155,
-        metalness: 0.8,
-        roughness: 0.34,
+        specular: 0x94a3b8,
+        shininess: 60,
       }),
     );
     this.focusRing.position.z = 0.06;
     this.group.add(this.focusRing);
 
     // Aro óptico cyan estilo flare
-    this.flareRing = new THREE.Mesh(new THREE.TorusGeometry(1.92, 0.024, 16, 96), flareMat);
+    this.flareRing = new THREE.Mesh(new THREE.TorusGeometry(1.92, 0.024, 10, 48), flareMat);
     this.flareRing.position.z = 0.34;
     this.group.add(this.flareRing);
 
     // 9 hojas mecánicas del diafragma en acero azulado
     const bladeCount = 9;
-    const bladeMat = new THREE.MeshStandardMaterial({
+    const bladeMat = new THREE.MeshPhongMaterial({
       color: 0x16243d,
-      metalness: 0.82,
-      roughness: 0.28,
+      specular: 0x7dd3fc,
+      shininess: 62,
       side: THREE.DoubleSide,
     });
 
@@ -116,6 +116,7 @@ export class LensAssembly {
     pointerY: number;
     heroExit: number;
     time: number;
+    dt: number;
     aspect: number;
     visibleOnRoute: boolean;
   }): void {
@@ -143,13 +144,13 @@ export class LensAssembly {
       this.group.rotation.y,
       options.pointerX * 0.14,
       5,
-      0.016,
+      options.dt,
     );
     this.group.rotation.x = THREE.MathUtils.damp(
       this.group.rotation.x,
       -options.pointerY * 0.1,
       5,
-      0.016,
+      options.dt,
     );
 
     this.focusRing.rotation.z = options.time * 0.1 + options.heroExit * 1.2;
