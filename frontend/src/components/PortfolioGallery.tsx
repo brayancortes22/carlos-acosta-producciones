@@ -1,10 +1,7 @@
 import { useState } from 'react';
 import { Expand, Film, Image as ImageIcon, Play } from 'lucide-react';
-import {
-  CATEGORY_LABELS,
-  type PortfolioItem,
-  type ServiceCategory,
-} from '../types/studio';
+import { CATEGORY_LABELS, type PortfolioItem, type ServiceCategory } from '../types/studio';
+import { assetUrl } from '../utils/assetUrl';
 import { formatBytesCompact } from '../utils/format';
 import { PortfolioLightbox } from './catalog/PortfolioLightbox';
 
@@ -96,7 +93,7 @@ export function PortfolioGallery({
           {visibleItems.map((item) => {
             const previewSrc =
               item.mediaType === 'video'
-                ? item.posterUrl || '/assets/aerial-night-plate.webp'
+                ? item.posterUrl || assetUrl('/assets/aerial-night-plate.webp')
                 : item.fileUrl;
 
             return (
@@ -141,10 +138,22 @@ export function PortfolioGallery({
                 </div>
 
                 <div className="p-5">
-                  <span className="font-tech text-[11px] uppercase tracking-wider text-[#38BDF8]">
-                    {CATEGORY_LABELS[item.category]}
-                  </span>
-                  <h3 className="font-display mt-1 text-lg font-bold text-white">{item.title}</h3>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-tech text-[11px] uppercase tracking-wider text-[#38BDF8]">
+                      {CATEGORY_LABELS[item.category]}
+                    </span>
+                    {item.clientName && (
+                      <span className="max-w-[160px] truncate rounded-full border border-[#FBBF24]/30 bg-[#FBBF24]/10 px-2.5 py-0.5 font-tech text-[10px] text-[#FBBF24]">
+                        {item.clientName}
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="font-display mt-1.5 text-lg font-bold text-white">{item.title}</h3>
+                  {item.packageBundle && (
+                    <p className="mt-1 truncate font-tech text-[11px] text-sky-200/80">
+                      {item.packageBundle}
+                    </p>
+                  )}
                   {item.caption && (
                     <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-300">
                       {item.caption}

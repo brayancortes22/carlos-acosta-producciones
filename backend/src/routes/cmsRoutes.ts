@@ -12,7 +12,9 @@ import {
 } from '../services/appointmentService.js';
 import { recordAudit } from '../services/auditService.js';
 import {
+  createService,
   deletePortfolioItemById,
+  deleteServiceById,
   getPublicSiteSettings,
   insertPortfolioItem,
   listAdminServices,
@@ -25,6 +27,7 @@ import { transcodeUploadedMedia } from '../services/mediaTranscoder.js';
 import type { StorageProvider } from '../services/storageProvider.js';
 import {
   createPortfolioMetaSchema,
+  createServiceSchema,
   serviceUpdateSchema,
   updateAppointmentStatusSchema,
   updatePortfolioSchema,
@@ -44,6 +47,48 @@ export function createCmsRouter(options: {
 
   router.get('/services', (_req, res) => {
     res.json({ services: listAdminServices(options.db) });
+  });
+
+  router.post('/services', (req: AuthenticatedRequest, res) => {
+    const parsed = createServiceSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Datos de servicio inválidos.' });
+      return;
+    }
+
+    const service = createService(options.db, parsed.data);
+    recordAudit(options.db, {
+      actor: req.authSession?.email ?? 'admin',
+      action: 'service.created',
+      targetType: 'service',
+      targetId: service.id,
+      ipAddress: extractClientIp(req),
+      meta: { name: service.name, category: service.category },
+    });
+    res.status(201).json({ service });
+  });
+
+  router.delete('/services/:id', (req: AuthenticatedRequest, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      res.status(400).json({ error: 'ID de servicio inválido.' });
+      return;
+    }
+
+    const deleted = deleteServiceById(options.db, id);
+    if (!deleted) {
+      res.status(404).json({ error: 'Servicio no encontrado.' });
+      return;
+    }
+
+    recordAudit(options.db, {
+      actor: req.authSession?.email ?? 'admin',
+      action: 'service.deleted',
+      targetType: 'service',
+      targetId: id,
+      ipAddress: extractClientIp(req),
+    });
+    res.json({ ok: true });
   });
 
   router.patch('/services/:id', (req: AuthenticatedRequest, res) => {

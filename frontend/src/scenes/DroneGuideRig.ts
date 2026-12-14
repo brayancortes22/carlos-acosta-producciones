@@ -108,7 +108,7 @@ export class DroneGuideRig {
       this.group.add(motorPod);
 
       const ductGuard = new THREE.Mesh(
-        new THREE.TorusGeometry(0.47, 0.024, 8, 28),
+        new THREE.TorusGeometry(0.47, 0.024, 6, 20),
         ductMat,
       );
       ductGuard.rotation.x = Math.PI / 2;

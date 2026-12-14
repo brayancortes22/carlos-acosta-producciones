@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { ArrowRight, Calendar, Images } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { SiteSettings } from '../types/studio';
+import { assetUrl } from '../utils/assetUrl';
 
 interface HeroLensSectionProps {
   settings: SiteSettings;
@@ -23,7 +24,7 @@ export const HeroLensSection = memo(function HeroLensSection({ settings }: HeroL
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-0 bg-cover bg-center opacity-75"
-        style={{ backgroundImage: "url('/assets/aerial-night-plate.webp')" }}
+        style={{ backgroundImage: `url('${assetUrl('/assets/aerial-night-plate.webp')}')` }}
       />
       <div
         aria-hidden="true"
@@ -33,7 +34,7 @@ export const HeroLensSection = memo(function HeroLensSection({ settings }: HeroL
       {/* Guías sutiles de visor de cámara profesional */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-4 bottom-6 top-20 z-10 hidden sm:block"
+        className="pointer-events-none absolute inset-x-4 bottom-4 top-20 z-10 hidden sm:block"
       >
         <div className="mx-auto flex h-full max-w-7xl flex-col justify-between px-4">
           <div className="flex items-center justify-between text-[10px] font-tech tracking-[0.22em] text-sky-200/75">
@@ -45,49 +46,40 @@ export const HeroLensSection = memo(function HeroLensSection({ settings }: HeroL
               24MM · F/1.4 · ISO 400
             </span>
           </div>
-          <div className="flex items-center justify-between text-[10px] font-tech tracking-[0.22em] text-sky-200/60">
-            <span>STABILIZED GIMBAL · AF-C</span>
-            <span>AF AREA · WIDE</span>
+          <div className="flex items-center justify-between text-[10px] font-tech tracking-[0.22em] text-sky-200/70">
+            <span className="rounded bg-[#0A1222]/75 px-2 py-0.5">STABILIZED GIMBAL · AF-C</span>
+            <span className="rounded bg-[#0A1222]/75 px-2 py-0.5">AF AREA · WIDE</span>
           </div>
         </div>
       </div>
 
-      {/* Objetos reales de fotografía y cine flotando en posiciones despejadas */}
+      {/* Objetos reales de fotografía y cine en esquinas despejadas (el dron 3D ocupa arriba-derecha) */}
       <img
-        src="/assets/props/camera-rig.webp"
+        src={assetUrl('/assets/props/camera-rig.webp')}
         alt=""
         aria-hidden="true"
         width={300}
         height={240}
         decoding="async"
-        className="pointer-events-none absolute left-3 top-[74px] z-15 w-16 rotate-[-10deg] object-contain opacity-90 sm:left-8 sm:top-28 sm:w-44 lg:w-52"
+        className="pointer-events-none absolute left-3 top-[76px] z-15 w-14 rotate-[-10deg] object-contain opacity-90 sm:left-8 sm:top-28 sm:w-36 lg:w-44"
       />
       <img
-        src="/assets/props/studio-led.webp"
-        alt=""
-        aria-hidden="true"
-        width={260}
-        height={240}
-        decoding="async"
-        className="pointer-events-none absolute right-3 top-[74px] z-15 w-16 rotate-[12deg] object-contain opacity-90 sm:right-8 sm:top-[44%] sm:w-40 lg:w-44"
-      />
-      <img
-        src="/assets/props/clapperboard.webp"
+        src={assetUrl('/assets/props/clapperboard.webp')}
         alt=""
         aria-hidden="true"
         width={260}
         height={220}
         decoding="async"
-        className="pointer-events-none absolute bottom-5 left-3 z-15 w-16 rotate-[8deg] object-contain opacity-90 sm:bottom-12 sm:left-10 sm:w-40 lg:w-46"
+        className="pointer-events-none absolute bottom-4 left-3 z-15 hidden w-14 rotate-[8deg] object-contain opacity-90 sm:bottom-16 sm:left-10 sm:block sm:w-32 lg:w-36"
       />
       <img
-        src="/assets/props/cinema-lens.webp"
+        src={assetUrl('/assets/props/cinema-lens.webp')}
         alt=""
         aria-hidden="true"
         width={280}
         height={240}
         decoding="async"
-        className="pointer-events-none absolute bottom-5 right-3 z-15 w-16 rotate-[-10deg] object-contain opacity-90 sm:bottom-12 sm:right-12 sm:w-40 lg:w-48"
+        className="pointer-events-none absolute bottom-4 right-3 z-15 w-14 rotate-[-10deg] object-contain opacity-90 sm:bottom-16 sm:right-10 sm:w-32 lg:w-40"
       />
 
       <div className="relative z-20 mx-auto flex max-w-4xl flex-col items-center px-5 text-center">

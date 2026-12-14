@@ -63,20 +63,20 @@ export class LensAssembly {
     );
 
     const outerBarrel = new THREE.Mesh(
-      new THREE.CylinderGeometry(2.22, 2.4, 1.3, 40, 1, true),
+      new THREE.CylinderGeometry(2.22, 2.4, 1.3, 28, 1, true),
       barrelMat,
     );
     outerBarrel.rotation.x = Math.PI / 2;
     outerBarrel.position.z = -0.36;
     this.group.add(outerBarrel);
 
-    const housingMask = new THREE.Mesh(new THREE.RingGeometry(1.94, 2.42, 48), housingMat);
+    const housingMask = new THREE.Mesh(new THREE.RingGeometry(1.94, 2.42, 32), housingMat);
     housingMask.position.z = 0.22;
     this.group.add(housingMask);
 
     // Velo de obturador inicial cuando el lente está cerrado
     this.shutterBackdrop = new THREE.Mesh(
-      new THREE.CircleGeometry(1.95, 36),
+      new THREE.CircleGeometry(1.95, 28),
       new THREE.MeshBasicMaterial({
         color: 0x0a1222,
         transparent: true,
@@ -87,17 +87,17 @@ export class LensAssembly {
     this.group.add(this.shutterBackdrop);
 
     // Bisel metálico frontal
-    const bezel = new THREE.Mesh(new THREE.TorusGeometry(2.08, 0.13, 14, 48), trimMat);
+    const bezel = new THREE.Mesh(new THREE.TorusGeometry(2.08, 0.13, 10, 32), trimMat);
     bezel.position.z = 0.27;
     this.group.add(bezel);
 
     // Anillo moleteado de enfoque
-    this.focusRing = new THREE.Mesh(new THREE.TorusGeometry(2.22, 0.075, 10, 44), focusMat);
+    this.focusRing = new THREE.Mesh(new THREE.TorusGeometry(2.22, 0.075, 8, 30), focusMat);
     this.focusRing.position.z = 0.06;
     this.group.add(this.focusRing);
 
     // Aro óptico cyan estilo flare
-    this.flareRing = new THREE.Mesh(new THREE.TorusGeometry(1.92, 0.024, 10, 48), flareMat);
+    this.flareRing = new THREE.Mesh(new THREE.TorusGeometry(1.92, 0.024, 8, 32), flareMat);
     this.flareRing.position.z = 0.34;
     this.group.add(this.flareRing);
 

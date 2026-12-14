@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight, RotateCcw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { DiveCaseItem } from './aboutCases';
+import { assetUrl } from '../../utils/assetUrl';
 import { LaptopScreenHud } from './LaptopScreenHud';
 import { LaptopTicketCard } from './LaptopTicketCard';
 
@@ -90,7 +91,7 @@ export function LaptopDiveShowcase({
         <div className="relative mx-auto w-full max-w-[780px] lg:my-4">
           <div className="ca-dive-mask relative aspect-[3/2] w-full overflow-hidden rounded-xl">
             <img
-              src="/assets/carlos-laptop-case-plate.webp"
+              src={assetUrl('/assets/carlos-laptop-case-plate.webp')}
               alt="Portátil de edición mostrando producción audiovisual real de Carlos Acosta"
               width={1536}
               height={1024}

@@ -1,4 +1,5 @@
 import { memo, useEffect, useRef, useState } from 'react';
+import { assetUrl } from '../utils/assetUrl';
 import { usePointerParallax } from '../hooks/usePointerParallax';
 import type { ScrollStateRef } from '../hooks/useScrollStage';
 import { CinemaStageScene } from './CinemaStageScene';
@@ -17,7 +18,7 @@ export const CinemaStageCanvas = memo(function CinemaStageCanvas({
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef<CinemaStageScene | null>(null);
-  const pointerRef = usePointerParallax();
+  const pointerRef = usePointerParallax(!activeOnHome);
   const [fallbackActive, setFallbackActive] = useState(false);
   const [shutterSettled, setShutterSettled] = useState(false);
 
@@ -87,12 +88,14 @@ export const CinemaStageCanvas = memo(function CinemaStageCanvas({
     <div
       ref={containerRef}
       aria-hidden="true"
-      className={`pointer-events-none fixed inset-0 overflow-hidden ${layerZ}`}
+      className={`pointer-events-none fixed inset-0 overflow-hidden ${layerZ} ${
+        activeOnHome ? '' : 'hidden'
+      }`}
     >
       {fallbackActive ? (
         <div
           className="h-full w-full opacity-25 bg-cover bg-center"
-          style={{ backgroundImage: "url('/assets/aerial-night-plate.webp')" }}
+          style={{ backgroundImage: `url('${assetUrl('/assets/aerial-night-plate.webp')}')` }}
         />
       ) : (
         <canvas ref={canvasRef} className="block h-full w-full" />

@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Calendar, Maximize2 } from 'lucide-react';
+import { BookOpen, Calendar, LayoutGrid, Maximize2 } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CatalogFilterBar } from '../components/catalog/CatalogFilterBar';
 import { PhotoAlbum3D } from '../components/catalog/PhotoAlbum3D';
 import { PortfolioLightbox } from '../components/catalog/PortfolioLightbox';
 import { PageAtmosphericHeader } from '../components/common/PageAtmosphericHeader';
+import { PortfolioGallery } from '../components/PortfolioGallery';
 import {
   CATEGORY_LABELS,
   type PortfolioItem,
@@ -27,6 +28,7 @@ export function CatalogPage({ items, services }: CatalogPageProps) {
   );
   const [mediaKind, setMediaKind] = useState<'all' | 'image' | 'video'>('all');
   const [query, setQuery] = useState('');
+  const [viewMode, setViewMode] = useState<'album' | 'grid'>('album');
   const [albumFullscreen, setAlbumFullscreen] = useState(false);
   const [selectedItem, setSelectedItem] = useState<PortfolioItem | null>(null);
 
@@ -64,26 +66,45 @@ export function CatalogPage({ items, services }: CatalogPageProps) {
     <div className="min-h-screen">
       <PageAtmosphericHeader
         stageNumber="01"
-        eyebrow="C.A Producciones · Álbum Oficial de Entregas"
-        title="Catálogo en"
-        accentWord="Álbum 3D"
-        subtitle="Hojea las producciones de clientes arrastrando las hojas o eligiendo el nivel de página: fotos, videos con drones y pauta publicitaria dentro de cada paquete."
+        eyebrow="C.A Producciones · Portafolio Interactivo"
+        title="Catálogo"
+        accentWord="Audiovisual"
+        subtitle="Explora todas nuestras producciones en el álbum virtual o cambia a tarjetas para ver de un vistazo cada fotografía, toma aérea y campaña entregada."
         actions={
           <>
+            {viewMode === 'album' ? (
+              <button
+                type="button"
+                onClick={() => setAlbumFullscreen(true)}
+                className="specular-glass inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#38BDF8]/40 px-5 py-3 text-xs font-semibold uppercase tracking-wider text-white transition hover:border-[#38BDF8] hover:text-[#38BDF8]"
+              >
+                <Maximize2 className="h-4 w-4 text-[#38BDF8]" />
+                Ver álbum completo
+              </button>
+            ) : null}
             <button
               type="button"
-              onClick={() => setAlbumFullscreen(true)}
-              className="specular-glass inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#38BDF8]/40 px-6 py-3 text-xs font-semibold uppercase tracking-wider text-white transition hover:border-[#38BDF8] hover:text-[#38BDF8]"
+              onClick={() => setViewMode((m) => (m === 'album' ? 'grid' : 'album'))}
+              className="specular-glass inline-flex cursor-pointer items-center gap-2 rounded-full px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-200 transition hover:border-[#38BDF8] hover:text-white"
             >
-              <Maximize2 className="h-4 w-4 text-[#38BDF8]" />
-              Ver álbum completo
+              {viewMode === 'album' ? (
+                <>
+                  <LayoutGrid className="h-4 w-4 text-[#38BDF8]" />
+                  Ver en tarjetas
+                </>
+              ) : (
+                <>
+                  <BookOpen className="h-4 w-4 text-[#38BDF8]" />
+                  Abrir álbum virtual
+                </>
+              )}
             </button>
             <Link
               to="/agendar"
               className="inline-flex items-center gap-2 rounded-full bg-[#38BDF8] px-6 py-3 text-xs font-semibold uppercase tracking-wider text-[#04060A] transition hover:bg-[#7DD3FC]"
             >
               <Calendar className="h-4 w-4" />
-              Cotizar un paquete similar
+              Cotizar paquete
             </Link>
           </>
         }
@@ -92,20 +113,31 @@ export function CatalogPage({ items, services }: CatalogPageProps) {
       <section className="relative z-20 mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12">
         <CatalogFilterBar
           query={query}
+          viewMode={viewMode}
           mediaKind={mediaKind}
           category={category}
           onQueryChange={setQuery}
+          onViewModeChange={setViewMode}
           onMediaKindChange={setMediaKind}
           onCategoryChange={handleCategoryChange}
         />
 
-        <PhotoAlbum3D
-          items={filtered}
-          services={services}
-          isFullscreen={albumFullscreen}
-          onToggleFullscreen={() => setAlbumFullscreen((prev) => !prev)}
-          onSelectItem={setSelectedItem}
-        />
+        {viewMode === 'album' ? (
+          <PhotoAlbum3D
+            items={filtered}
+            services={services}
+            isFullscreen={albumFullscreen}
+            onToggleFullscreen={() => setAlbumFullscreen((prev) => !prev)}
+            onSwitchToGrid={() => setViewMode('grid')}
+            onSelectItem={setSelectedItem}
+          />
+        ) : (
+          <PortfolioGallery
+            items={filtered}
+            hideHeader
+            onSelectExternal={setSelectedItem}
+          />
+        )}
       </section>
 
       <PortfolioLightbox

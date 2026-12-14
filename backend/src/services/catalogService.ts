@@ -169,6 +169,74 @@ export function updateServiceById(
   return mapAdminService(updated);
 }
 
+export function createService(
+  db: DatabaseSync,
+  input: {
+    name: string;
+    category: ServiceCategory;
+    summary: string;
+    description: string;
+    priceCop: number | null;
+    showPrice: boolean;
+    priceLabel: string;
+    durationHint: string;
+    deliverables: string[];
+  },
+): ServiceRecord {
+  const baseSlug =
+    input.name
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 48) || 'servicio';
+
+  let slug = baseSlug;
+  let suffix = 2;
+  while (db.prepare('SELECT id FROM services WHERE slug = ?').get(slug)) {
+    slug = `${baseSlug}-${suffix}`;
+    suffix += 1;
+  }
+
+  const maxSortRow = db
+    .prepare('SELECT COALESCE(MAX(sort_order), 0) AS max_order FROM services')
+    .get() as { max_order: number };
+
+  const res = db
+    .prepare(`
+      INSERT INTO services (
+        slug, name, category, summary, description, price_cop, show_price,
+        price_label, duration_hint, deliverables_json, sort_order, active
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+    `)
+    .run(
+      slug,
+      input.name,
+      input.category,
+      input.summary,
+      input.description || input.summary,
+      input.priceCop,
+      input.showPrice ? 1 : 0,
+      input.priceLabel,
+      input.durationHint,
+      JSON.stringify(input.deliverables),
+      (maxSortRow?.max_order ?? 0) + 1,
+    );
+
+  const created = db
+    .prepare('SELECT * FROM services WHERE id = ?')
+    .get(Number(res.lastInsertRowid)) as unknown as RawServiceRow;
+  return mapAdminService(created);
+}
+
+export function deleteServiceById(db: DatabaseSync, id: number): boolean {
+  const existing = db.prepare('SELECT id FROM services WHERE id = ?').get(id);
+  if (!existing) return false;
+  db.prepare('DELETE FROM services WHERE id = ?').run(id);
+  return true;
+}
+
 export function listPortfolioItems(
   db: DatabaseSync,
   options: { includeHidden?: boolean; category?: string } = {},

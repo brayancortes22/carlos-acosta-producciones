@@ -2,6 +2,7 @@ import { memo, useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowRight, Mail, MapPin, Phone } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { SiteSettings } from '../types/studio';
+import { assetUrl } from '../utils/assetUrl';
 import { buildWhatsAppUrl } from '../utils/format';
 import { FooterBackdrop2DScene } from './footer/FooterBackdrop2DScene';
 import { FooterBottomBar } from './footer/FooterBottomBar';
@@ -68,7 +69,7 @@ export const Footer = memo(function Footer({ settings }: FooterProps) {
           <div className="ca-footer-brand">
             <div className="ca-brand-lockup ca-rise" style={{ animationDelay: '0.04s' }}>
               <img
-                src="/assets/logo-carlos-acosta.webp"
+                src={assetUrl('/assets/logo-carlos-acosta.webp')}
                 alt={brandName}
                 width={912}
                 height={653}

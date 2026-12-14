@@ -8,6 +8,11 @@ const server = app.listen(config.port, () => {
   );
 });
 
+// Evita cortes HTTP prematuros al subir y transcodificar videos pesados con FFmpeg
+server.requestTimeout = 10 * 60 * 1000;
+server.headersTimeout = 65 * 1000;
+server.keepAliveTimeout = 60 * 1000;
+
 const shutdown = () => {
   server.close(() => {
     close();

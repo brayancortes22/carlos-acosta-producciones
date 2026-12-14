@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import type { ServiceCategory } from '../../types/studio';
+import { assetUrl } from '../../utils/assetUrl';
 
 interface DroneStationStageProps {
   category: ServiceCategory;
@@ -21,30 +22,30 @@ const STAGE_THEMES: Record<
   drone: {
     telemetry: 'FPV FLIGHT · ALT 120M · HORIZONTE 4K',
     spec: 'Estabilización 3-ejes + Ruta GPS',
-    backdropImg: '/assets/aerial-night-plate.webp',
+    backdropImg: assetUrl('/assets/aerial-night-plate.webp'),
   },
   fotografia: {
     telemetry: 'OPTICS 135MM T1.5 · ISO 200 · RAW 16-BIT',
     spec: 'Iluminación de estudio + Color WebP',
-    propImg: '/assets/props/cinema-lens.webp',
-    secondaryProp: '/assets/props/studio-led.webp',
+    propImg: assetUrl('/assets/props/cinema-lens.webp'),
+    secondaryProp: assetUrl('/assets/props/studio-led.webp'),
   },
   video: {
     telemetry: 'CINEMA RIG · 24FPS · REC H.264',
     spec: 'Dirección comercial & Claqueta de rodaje',
-    propImg: '/assets/props/camera-rig.webp',
-    secondaryProp: '/assets/props/clapperboard.webp',
+    propImg: assetUrl('/assets/props/camera-rig.webp'),
+    secondaryProp: assetUrl('/assets/props/clapperboard.webp'),
   },
   eventos: {
     telemetry: 'LIVE COVERAGE · MULTI-CAM · LED BI-COLOR',
     spec: 'Registro multicámara tierra + aire',
-    backdropImg: '/assets/aerial-night-plate.webp',
-    propImg: '/assets/props/studio-led.webp',
+    backdropImg: assetUrl('/assets/aerial-night-plate.webp'),
+    propImg: assetUrl('/assets/props/studio-led.webp'),
   },
   marketing: {
     telemetry: 'DIGITAL GROWTH · REELS 9:16 · PAUTA',
     spec: 'Calendario visual & Piezas de conversión',
-    propImg: '/assets/props/clapperboard.webp',
+    propImg: assetUrl('/assets/props/clapperboard.webp'),
     bars: ['ALCANCE', 'RETENCIÓN', 'CONVERSIÓN'],
   },
 };

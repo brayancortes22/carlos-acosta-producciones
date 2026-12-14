@@ -9,6 +9,18 @@ export const loginSchema = z.object({
   password: z.string().min(6, 'Contraseña demasiado corta').max(128),
 });
 
+export const createServiceSchema = z.object({
+  name: z.string().trim().min(3, 'Nombre requerido').max(120),
+  category: z.enum(categories),
+  summary: z.string().trim().min(5, 'Resumen requerido').max(260),
+  description: z.string().trim().max(2000).default(''),
+  priceCop: z.number().int().min(0).max(500_000_000).nullable().default(null),
+  showPrice: z.boolean().default(true),
+  priceLabel: z.string().trim().min(1).max(80).default('Desde'),
+  durationHint: z.string().trim().max(160).default(''),
+  deliverables: z.array(z.string().trim().min(2).max(200)).max(10).default([]),
+});
+
 export const serviceUpdateSchema = z.object({
   name: z.string().trim().min(3).max(120).optional(),
   summary: z.string().trim().min(5).max(260).optional(),

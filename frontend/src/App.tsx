@@ -6,6 +6,7 @@ import {
   useLocation,
 } from 'react-router-dom';
 import { fetchPortfolio, fetchPublicSite } from './api/client';
+import { StudioLogoLoader } from './components/common/StudioLogoLoader';
 import { StudioPreloaderOverlay } from './components/common/StudioPreloaderOverlay';
 import { Footer } from './components/Footer';
 import { LegalPage } from './components/LegalPages';
@@ -98,7 +99,14 @@ function StudioRouterShell() {
       {!isAdminRoute && <Navbar settings={settings} />}
 
       <main>
-        <Suspense fallback={<div className="min-h-[60vh]" />}>
+        <Suspense
+          fallback={
+            <StudioLogoLoader
+              subtitle="C.A PRODUCCIONES · CARGANDO SECCIÓN"
+              message="Preparando escena y recursos del estudio…"
+            />
+          }
+        >
           <Routes>
             <Route
               path="/"
@@ -144,8 +152,13 @@ function StudioRouterShell() {
 }
 
 export function App() {
+  const basename =
+    import.meta.env.BASE_URL && import.meta.env.BASE_URL !== '/'
+      ? import.meta.env.BASE_URL.replace(/\/$/, '')
+      : undefined;
+
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={basename}>
       <StudioRouterShell />
     </BrowserRouter>
   );

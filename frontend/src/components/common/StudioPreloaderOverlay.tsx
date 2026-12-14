@@ -1,5 +1,6 @@
 import { memo, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import { assetUrl } from '../../utils/assetUrl';
 
 interface StudioPreloaderOverlayProps {
   onBootComplete: () => void;
@@ -49,8 +50,8 @@ export const StudioPreloaderOverlay = memo(function StudioPreloaderOverlay({
       Promise.all([
         minWait,
         fontsReady,
-        preloadImg('/assets/logo-carlos-acosta.webp'),
-        preloadImg('/assets/aerial-night-plate.webp'),
+        preloadImg(assetUrl('/assets/logo-carlos-acosta.webp')),
+        preloadImg(assetUrl('/assets/aerial-night-plate.webp')),
       ]),
       safetyTimeout,
     ]).then(() => {
@@ -83,7 +84,7 @@ export const StudioPreloaderOverlay = memo(function StudioPreloaderOverlay({
             <span className="absolute inset-0 rounded-full border border-[#38BDF8]/20" />
             <span className="absolute inset-0 animate-spin rounded-full border-2 border-transparent border-t-[#38BDF8] border-r-amber-300/80" />
             <img
-              src="/assets/logo-carlos-acosta.webp"
+              src={assetUrl('/assets/logo-carlos-acosta.webp')}
               alt={brandName}
               width={912}
               height={653}

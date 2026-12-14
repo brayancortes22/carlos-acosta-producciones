@@ -8,6 +8,12 @@ import type {
   SiteSettings,
   TimeSlot,
 } from '../types/studio';
+import { apiUrl, assetUrl } from '../utils/assetUrl';
+import {
+  filterStaticPortfolio,
+  STATIC_DEMO_SERVICES,
+  STATIC_DEMO_SETTINGS,
+} from './staticDemoData';
 
 export class ApiError extends Error {
   readonly status: number;
@@ -18,15 +24,29 @@ export class ApiError extends Error {
   }
 }
 
+class StaticHostFallbackError extends Error {}
+
 async function requestJson<T>(url: string, init: RequestInit = {}): Promise<T> {
-  const response = await fetch(url, {
-    credentials: 'include',
-    ...init,
-    headers: {
-      ...(init.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
-      ...(init.headers ?? {}),
-    },
-  });
+  let response: Response;
+  try {
+    response = await fetch(apiUrl(url), {
+      credentials: 'include',
+      ...init,
+      headers: {
+        ...(init.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
+        ...(init.headers ?? {}),
+      },
+    });
+  } catch {
+    throw new StaticHostFallbackError('Servidor backend no accesible en este entorno.');
+  }
+
+  const contentType = response.headers.get('content-type') ?? '';
+  if (!contentType.includes('application/json')) {
+    throw new StaticHostFallbackError(
+      'Modo preview estático: el administrador CMS requiere el servidor Node/Docker activo.',
+    );
+  }
 
   const data = (await response.json().catch(() => ({}))) as { error?: string } & T;
   if (!response.ok) {
@@ -35,19 +55,49 @@ async function requestJson<T>(url: string, init: RequestInit = {}): Promise<T> {
   return data;
 }
 
-export function fetchPublicSite() {
-  return requestJson<{ settings: SiteSettings; services: ServiceItem[] }>('/api/site');
+export async function fetchPublicSite() {
+  try {
+    return await requestJson<{ settings: SiteSettings; services: ServiceItem[] }>('/api/site');
+  } catch (err) {
+    if (err instanceof StaticHostFallbackError) {
+      return { settings: STATIC_DEMO_SETTINGS, services: STATIC_DEMO_SERVICES };
+    }
+    throw err;
+  }
 }
 
-export function fetchPortfolio(category = 'all') {
+function normalizePortfolioItem(item: PortfolioItem): PortfolioItem {
+  return {
+    ...item,
+    fileUrl: assetUrl(item.fileUrl),
+    posterUrl: item.posterUrl ? assetUrl(item.posterUrl) : null,
+  };
+}
+
+export async function fetchPortfolio(category = 'all') {
   const qs = category && category !== 'all' ? `?category=${encodeURIComponent(category)}` : '';
-  return requestJson<{ items: PortfolioItem[] }>(`/api/portfolio${qs}`);
+  try {
+    const res = await requestJson<{ items: PortfolioItem[] }>(`/api/portfolio${qs}`);
+    return { items: res.items.map(normalizePortfolioItem) };
+  } catch (err) {
+    if (err instanceof StaticHostFallbackError) {
+      return { items: filterStaticPortfolio(category).map(normalizePortfolioItem) };
+    }
+    throw err;
+  }
 }
 
-export function fetchSlotAvailability(date: string) {
-  return requestJson<{ date: string; occupiedSlots: TimeSlot[] }>(
-    `/api/appointments/availability?date=${encodeURIComponent(date)}`,
-  );
+export async function fetchSlotAvailability(date: string) {
+  try {
+    return await requestJson<{ date: string; occupiedSlots: TimeSlot[] }>(
+      `/api/appointments/availability?date=${encodeURIComponent(date)}`,
+    );
+  } catch (err) {
+    if (err instanceof StaticHostFallbackError) {
+      return { date, occupiedSlots: [] };
+    }
+    throw err;
+  }
 }
 
 export function submitAppointment(payload: {
@@ -89,6 +139,27 @@ export function fetchAdminServices() {
   return requestJson<{ services: ServiceItem[] }>('/api/cms/services');
 }
 
+export function createAdminService(payload: {
+  name: string;
+  category: ServiceCategory;
+  summary: string;
+  description?: string;
+  priceCop: number | null;
+  showPrice: boolean;
+  priceLabel: string;
+  durationHint?: string;
+  deliverables?: string[];
+}) {
+  return requestJson<{ service: ServiceItem }>('/api/cms/services', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteAdminService(id: number) {
+  return requestJson<{ ok: boolean }>(`/api/cms/services/${id}`, { method: 'DELETE' });
+}
+
 export function updateAdminService(
   id: number,
   patch: Partial<{
@@ -118,7 +189,7 @@ export function uploadPortfolioMedia(
 ): Promise<{ item: PortfolioItem }> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
-    xhr.open('POST', '/api/cms/portfolio');
+    xhr.open('POST', apiUrl('/api/cms/portfolio'));
     xhr.withCredentials = true;
 
     xhr.upload.onprogress = (event) => {
@@ -154,6 +225,10 @@ export function updatePortfolioItem(
     title: string;
     caption: string;
     category: ServiceCategory;
+    projectGroup: string | null;
+    clientName: string | null;
+    packageBundle: string | null;
+    marketingSummary: string | null;
     featured: boolean;
     published: boolean;
   }>,

@@ -1,4 +1,4 @@
-import { Film, Image as ImageIcon, Search } from 'lucide-react';
+import { BookOpen, Film, Image as ImageIcon, LayoutGrid, Search } from 'lucide-react';
 import { CATEGORY_LABELS, type ServiceCategory } from '../../types/studio';
 
 const FILTER_OPTIONS: Array<ServiceCategory | 'all'> = [
@@ -12,18 +12,22 @@ const FILTER_OPTIONS: Array<ServiceCategory | 'all'> = [
 
 interface CatalogFilterBarProps {
   query: string;
+  viewMode: 'album' | 'grid';
   mediaKind: 'all' | 'image' | 'video';
   category: ServiceCategory | 'all';
   onQueryChange: (next: string) => void;
+  onViewModeChange: (next: 'album' | 'grid') => void;
   onMediaKindChange: (next: 'all' | 'image' | 'video') => void;
   onCategoryChange: (next: ServiceCategory | 'all') => void;
 }
 
 export function CatalogFilterBar({
   query,
+  viewMode,
   mediaKind,
   category,
   onQueryChange,
+  onViewModeChange,
   onMediaKindChange,
   onCategoryChange,
 }: CatalogFilterBarProps) {
@@ -44,9 +48,31 @@ export function CatalogFilterBar({
         </label>
 
         <div className="flex flex-wrap items-center gap-2">
+          <div className="mr-1 flex items-center rounded-full border border-[#38BDF8]/30 bg-[#04060A]/85 p-1">
+            {(
+              [
+                ['album', 'Álbum Virtual', BookOpen],
+                ['grid', 'Ver en Tarjetas', LayoutGrid],
+              ] as const
+            ).map(([mode, label, Icon]) => (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => onViewModeChange(mode)}
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                  viewMode === mode
+                    ? 'bg-[#38BDF8] text-[#04060A]'
+                    : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" /> {label}
+              </button>
+            ))}
+          </div>
+
           {(
             [
-              ['all', 'Todo el Álbum', null],
+              ['all', 'Todo', null],
               ['image', 'Fotos WebP', ImageIcon],
               ['video', 'Videos MP4', Film],
             ] as const
@@ -55,7 +81,7 @@ export function CatalogFilterBar({
               key={kind}
               type="button"
               onClick={() => onMediaKindChange(kind)}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium transition ${
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium transition ${
                 mediaKind === kind
                   ? 'bg-white text-[#04060A]'
                   : 'border border-white/15 bg-white/[0.03] text-slate-300 hover:border-white/35'
@@ -71,7 +97,7 @@ export function CatalogFilterBar({
       <div
         className="flex flex-wrap gap-2 border-t border-white/10 pt-4"
         role="tablist"
-        aria-label="Categorías del álbum"
+        aria-label="Categorías del catálogo"
       >
         {FILTER_OPTIONS.map((opt) => {
           const active = category === opt;

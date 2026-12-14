@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowLeft, CalendarDays, DollarSign, Film, LogOut, Settings, Shield } from 'lucide-react';
+import { ArrowLeft, ExternalLink, LogOut } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import {
   fetchAdminAppointments,
@@ -10,10 +10,14 @@ import {
   loginAdmin,
   logoutAdmin,
 } from '../api/client';
+import { AdminLoginCard } from '../components/cms/AdminLoginCard';
 import { AppointmentsManager } from '../components/cms/AppointmentsManager';
+import { BulkWebpOptimizer } from '../components/cms/BulkWebpOptimizer';
+import { CmsWorkspaceTabs, type CmsTab } from '../components/cms/CmsWorkspaceTabs';
 import { MediaUploaderCard } from '../components/cms/MediaUploaderCard';
 import { ServicePricingManager } from '../components/cms/ServicePricingManager';
 import { SiteSettingsManager } from '../components/cms/SiteSettingsManager';
+import { StudioLogoLoader } from '../components/common/StudioLogoLoader';
 import type {
   AdminUser,
   AppointmentItem,
@@ -23,7 +27,6 @@ import type {
 } from '../types/studio';
 
 type AuthGateStatus = 'checking' | 'unauthenticated' | 'authenticated';
-type CmsTab = 'media' | 'pricing' | 'appointments' | 'settings';
 
 function AuthenticatedCmsWorkspace({
   user,
@@ -61,58 +64,53 @@ function AuthenticatedCmsWorkspace({
     <main className="mx-auto min-h-screen max-w-7xl px-6 py-10">
       <div className="mb-8 flex flex-col gap-4 border-b border-white/10 pb-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <Link to="/" className="mb-2 inline-flex items-center gap-2 text-xs text-[#38BDF8]">
+          <Link to="/" className="mb-2 inline-flex items-center gap-2 text-xs text-[#38BDF8] hover:underline">
             <ArrowLeft className="h-3.5 w-3.5" />
             Volver al sitio público
           </Link>
           <h1 className="font-display text-2xl font-bold text-white sm:text-3xl">
-            CMS Studio · {user.fullName}
+            Estudio CMS · {user.fullName}
           </h1>
           <p className="font-tech text-xs text-slate-400">{user.email}</p>
         </div>
 
-        <button
-          type="button"
-          onClick={onLogout}
-          className="inline-flex items-center gap-2 self-start rounded-full border border-white/15 px-4 py-2 text-xs text-slate-200 hover:border-rose-400/50"
-        >
-          <LogOut className="h-3.5 w-3.5" />
-          Cerrar sesión
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-center">
+          <Link
+            to="/catalogo"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#38BDF8]/35 bg-[#38BDF8]/10 px-4 py-2 text-xs font-semibold text-[#38BDF8] transition hover:bg-[#38BDF8] hover:text-[#04060A]"
+          >
+            Ver Álbum en vivo
+            <ExternalLink className="h-3.5 w-3.5" />
+          </Link>
+          <button
+            type="button"
+            onClick={onLogout}
+            className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-xs text-slate-200 transition hover:border-rose-400/50 hover:text-rose-200"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            Cerrar sesión
+          </button>
+        </div>
       </div>
 
-      <div className="mb-8 flex flex-wrap gap-2">
-        {(
-          [
-            ['media', 'Portafolio & Compresión', Film],
-            ['pricing', 'Costos y Servicios', DollarSign],
-            ['appointments', `Citas (${appointments.length})`, CalendarDays],
-            ['settings', 'Identidad & Contacto', Settings],
-          ] as const
-        ).map(([key, label, Icon]) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => setTab(key)}
-            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition ${
-              tab === key
-                ? 'bg-[#38BDF8] text-[#04060A]'
-                : 'border border-white/15 bg-white/[0.03] text-slate-300 hover:border-[#38BDF8]/50'
-            }`}
-          >
-            <Icon className="h-3.5 w-3.5" />
-            {label}
-          </button>
-        ))}
-      </div>
+      <CmsWorkspaceTabs
+        activeTab={tab}
+        appointmentsCount={appointments.length}
+        onSelect={setTab}
+      />
 
       {!loaded ? (
-        <p className="text-sm text-slate-400">Cargando panel del estudio…</p>
+        <StudioLogoLoader
+          compact
+          subtitle="ESTUDIO CMS · SINCRONIZANDO"
+          message="Cargando portafolio, servicios y citas del estudio…"
+        />
       ) : (
         <>
           {tab === 'media' && (
             <MediaUploaderCard items={portfolio} onRefresh={loadWorkspaceData} />
           )}
+          {tab === 'bulk_webp' && <BulkWebpOptimizer />}
           {tab === 'pricing' && (
             <ServicePricingManager services={services} onRefresh={loadWorkspaceData} />
           )}
@@ -179,79 +177,25 @@ export function CmsAdminPage() {
   if (authStatus === 'checking') {
     return (
       <main className="flex min-h-screen items-center justify-center px-6">
-        <p className="font-tech text-xs uppercase tracking-widest text-slate-400">
-          Verificando sesión segura del estudio…
-        </p>
+        <StudioLogoLoader
+          subtitle="ESTUDIO CMS · ACCESO PRIVADO"
+          message="Verificando sesión segura del estudio…"
+        />
       </main>
     );
   }
 
   if (authStatus !== 'authenticated' || !user) {
     return (
-      <main className="flex min-h-screen items-center justify-center px-6 py-16">
-        <form
-          onSubmit={handleLogin}
-          className="curatorial-card w-full max-w-md space-y-5 rounded-3xl p-8"
-        >
-          <Link to="/" className="inline-flex items-center gap-2 text-xs text-[#38BDF8]">
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Volver al sitio web
-          </Link>
-
-          <div className="flex items-center gap-3">
-            <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#38BDF8]/35 bg-[#38BDF8]/10 text-[#38BDF8]">
-              <Shield className="h-5 w-5" />
-            </span>
-            <div>
-              <h1 className="font-display text-2xl font-bold text-white">Acceso CMS</h1>
-              <p className="text-xs text-slate-400">Carlos Acosta Producciones</p>
-            </div>
-          </div>
-
-          <label className="block text-sm">
-            <span className="mb-1.5 block text-slate-300">Correo administrador</span>
-            <input
-              type="email"
-              required
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="correo@estudio.com"
-              className="w-full rounded-xl border border-white/15 bg-[#04060A]/80 px-4 py-3 text-white"
-            />
-          </label>
-
-          <label className="block text-sm">
-            <span className="mb-1.5 block text-slate-300">Contraseña</span>
-            <input
-              type="password"
-              required
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••••••"
-              className="w-full rounded-xl border border-white/15 bg-[#04060A]/80 px-4 py-3 text-white"
-            />
-          </label>
-
-          {error && (
-            <p
-              role="alert"
-              className="rounded-xl border border-rose-500/35 bg-rose-950/35 px-4 py-2.5 text-xs text-rose-200"
-            >
-              {error}
-            </p>
-          )}
-
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full rounded-full bg-[#38BDF8] py-3.5 text-sm font-semibold text-[#04060A] hover:bg-[#7DD3FC]"
-          >
-            {submitting ? 'Ingresando…' : 'Entrar al estudio'}
-          </button>
-        </form>
-      </main>
+      <AdminLoginCard
+        email={email}
+        password={password}
+        error={error}
+        submitting={submitting}
+        onChangeEmail={setEmail}
+        onChangePassword={setPassword}
+        onSubmit={handleLogin}
+      />
     );
   }
 

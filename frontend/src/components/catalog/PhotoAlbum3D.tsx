@@ -12,6 +12,7 @@ interface PhotoAlbum3DProps {
   services: ServiceItem[];
   isFullscreen?: boolean;
   onToggleFullscreen?: () => void;
+  onSwitchToGrid?: () => void;
   onSelectItem: (item: PortfolioItem) => void;
 }
 
@@ -20,6 +21,7 @@ export function PhotoAlbum3D({
   services,
   isFullscreen = false,
   onToggleFullscreen,
+  onSwitchToGrid,
   onSelectItem,
 }: PhotoAlbum3DProps) {
   const [isMobile, setIsMobile] = useState(() =>
@@ -27,7 +29,6 @@ export function PhotoAlbum3D({
   );
   const [pageCursor, setPageCursor] = useState(0);
   const [flipDirection, setFlipDirection] = useState<'next' | 'prev' | null>(null);
-
   const timerRef = useRef<number | null>(null);
   const bookRef = useRef<HTMLDivElement>(null);
 
@@ -118,7 +119,7 @@ export function PhotoAlbum3D({
     : `HOJA ${clampedCursor + 1} DE ${totalChapters}`;
 
   const wrapperClass = isFullscreen
-    ? 'fixed inset-0 z-[120] flex flex-col justify-start overflow-y-auto bg-[#03060E]/96 px-3 py-4 backdrop-blur-xl sm:px-8 sm:py-5 lg:justify-center'
+    ? 'fixed inset-0 z-[120] flex flex-col justify-start overflow-y-auto bg-[#03060E]/97 px-3 py-4 sm:px-8 sm:py-5 lg:justify-center'
     : '';
 
   const albumContent = (
@@ -202,13 +203,13 @@ export function PhotoAlbum3D({
           onNext={() => turnPage('next')}
           onJumpToChapter={handleJump}
           onToggleFullscreen={() => onToggleFullscreen?.()}
+          onSwitchToGrid={() => onSwitchToGrid?.()}
         />
       </div>
     </div>
   );
 
-  if (isFullscreen && typeof document !== 'undefined') {
-    return createPortal(albumContent, document.body);
-  }
-  return albumContent;
+  return isFullscreen && typeof document !== 'undefined'
+    ? createPortal(albumContent, document.body)
+    : albumContent;
 }

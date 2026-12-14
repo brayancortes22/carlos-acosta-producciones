@@ -1,4 +1,5 @@
 import type { PortfolioItem } from '../../types/studio';
+import { assetUrl } from '../../utils/assetUrl';
 
 export type WorkflowHudMode = 'capture' | 'edit' | 'deliver';
 
@@ -25,7 +26,7 @@ const WORKFLOW_PHASES: DiveCaseItem[] = [
     description:
       '— primero llegamos a locación para grabar secuencias aéreas con drones y capturar fotografía profesional con iluminación y óptica precisa.',
     mediaType: 'image',
-    src: '/assets/carlos-fase-1-rodaje.webp',
+    src: assetUrl('/assets/carlos-fase-1-rodaje.webp'),
     hudMode: 'capture',
   },
   {
@@ -36,7 +37,7 @@ const WORKFLOW_PHASES: DiveCaseItem[] = [
     description:
       '— luego editamos cada toma cuadro a cuadro, calibramos color cinematográfico y convertimos fotos y videos pesados a formatos livianos.',
     mediaType: 'image',
-    src: '/assets/carlos-fase-2-edicion.webp',
+    src: assetUrl('/assets/carlos-fase-2-edicion.webp'),
     hudMode: 'edit',
   },
   {
@@ -47,7 +48,7 @@ const WORKFLOW_PHASES: DiveCaseItem[] = [
     description:
       '— por último publicamos tu paquete en nuestro catálogo visual 3D listo para campañas de publicidad, redes sociales y venta directa.',
     mediaType: 'image',
-    src: '/assets/carlos-fase-3-catalogo.webp',
+    src: assetUrl('/assets/carlos-fase-3-catalogo.webp'),
     hudMode: 'deliver',
     actionHref: '/catalogo',
     actionLabel: 'Abrir Álbum 3D',

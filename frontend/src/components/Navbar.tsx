@@ -2,6 +2,7 @@ import { memo, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Lock, Menu, X } from 'lucide-react';
 import type { SiteSettings } from '../types/studio';
+import { assetUrl } from '../utils/assetUrl';
 
 interface NavbarProps {
   settings: SiteSettings;
@@ -43,7 +44,7 @@ export const Navbar = memo(function Navbar({ settings }: NavbarProps) {
           className="flex items-center gap-3 focus-visible:outline-[#38BDF8]"
         >
           <img
-            src="/assets/logo-carlos-acosta.webp"
+            src={assetUrl('/assets/logo-carlos-acosta.webp')}
             alt={brandName}
             width={912}
             height={653}

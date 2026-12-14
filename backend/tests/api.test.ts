@@ -260,6 +260,44 @@ describe('Carlos Acosta Producciones API & Media Pipeline', () => {
     const tmpLeftovers = await fs.readdir(path.join(tempRoot, 'uploads', 'tmp'));
     assert.equal(tmpLeftovers.length, 0);
 
+    // Editar metadatos de portafolio vía PATCH
+    const patchPortRes = await fetch(`${baseUrl}/api/cms/portfolio/${imgJson.item.id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+      body: JSON.stringify({
+        title: 'Toma Nocturna Editada',
+        packageBundle: 'Combo Elite 2026',
+      }),
+    });
+    assert.equal(patchPortRes.status, 200);
+    const patchPortJson = (await patchPortRes.json()) as {
+      item: { title: string; packageBundle: string | null };
+    };
+    assert.equal(patchPortJson.item.title, 'Toma Nocturna Editada');
+    assert.equal(patchPortJson.item.packageBundle, 'Combo Elite 2026');
+
+    // Crear y eliminar servicio nuevo en CMS
+    const createSvcRes = await fetch(`${baseUrl}/api/cms/services`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+      body: JSON.stringify({
+        name: 'Recorrido 360 Virtual',
+        category: 'fotografia',
+        summary: 'Tour virtual interactivo para hoteles y fincas.',
+        priceCop: 620000,
+        showPrice: true,
+        priceLabel: 'Desde',
+        deliverables: ['Recorrido en alta definición', 'Enlace para web'],
+      }),
+    });
+    assert.equal(createSvcRes.status, 201);
+    const createSvcJson = (await createSvcRes.json()) as { service: { id: number } };
+    const delSvcRes = await fetch(`${baseUrl}/api/cms/services/${createSvcJson.service.id}`, {
+      method: 'DELETE',
+      headers: { Cookie: adminCookie },
+    });
+    assert.equal(delSvcRes.status, 200);
+
     // Borrar item de portafolio elimina archivo en disco
     const delRes = await fetch(`${baseUrl}/api/cms/portfolio/${imgJson.item.id}`, {
       method: 'DELETE',

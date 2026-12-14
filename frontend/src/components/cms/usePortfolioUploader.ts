@@ -20,7 +20,7 @@ export function usePortfolioUploader(onRefresh: () => Promise<void>) {
   const handleUpload = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!file) {
-      setErrorMessage('Selecciona primero una foto o un video para optimizar y subir.');
+      setErrorMessage('Arrastra o selecciona primero una foto o un video para subir.');
       return;
     }
 
@@ -43,14 +43,10 @@ export function usePortfolioUploader(onRefresh: () => Promise<void>) {
 
       const { item } = await uploadPortfolioMedia(fd, (pct) => setProgress(pct));
       setStatusMessage(
-        `Subido y convertido (${formatBytesCompact(item.originalBytes)} → ${formatBytesCompact(item.optimizedBytes)}).`,
+        `¡Publicado en Álbum! Comprimido ${formatBytesCompact(item.originalBytes)} ➔ ${formatBytesCompact(item.optimizedBytes)}.`,
       );
       setTitle('');
       setCaption('');
-      setClientName('');
-      setPackageBundle('');
-      setProjectGroup('');
-      setMarketingSummary('');
       setFile(null);
       await onRefresh();
     } catch (err) {
@@ -69,7 +65,7 @@ export function usePortfolioUploader(onRefresh: () => Promise<void>) {
     projectGroup, setProjectGroup,
     marketingSummary, setMarketingSummary,
     featured, setFeatured,
-    setFile,
+    file, setFile,
     progress,
     statusMessage,
     errorMessage,

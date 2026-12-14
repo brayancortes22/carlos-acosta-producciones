@@ -16,6 +16,8 @@ interface BookingSectionProps {
   settings: SiteSettings;
   preselectedServiceSlug: string;
   prefilledEmail?: string;
+  prefilledBudget?: string;
+  prefilledNotes?: string;
 }
 
 const SLOTS: TimeSlot[] = ['manana', 'tarde', 'noche', 'jornada'];
@@ -29,6 +31,8 @@ export function BookingSection({
   settings,
   preselectedServiceSlug,
   prefilledEmail,
+  prefilledBudget,
+  prefilledNotes,
 }: BookingSectionProps) {
   const [clientName, setClientName] = useState('');
   const [clientEmail, setClientEmail] = useState(prefilledEmail || '');
@@ -40,8 +44,8 @@ export function BookingSection({
   const [eventDate, setEventDate] = useState(defaultTomorrowIso);
   const [timeSlot, setTimeSlot] = useState<TimeSlot>('tarde');
   const [locationCity, setLocationCity] = useState('');
-  const [budgetRange, setBudgetRange] = useState('');
-  const [notes, setNotes] = useState('');
+  const [budgetRange, setBudgetRange] = useState(prefilledBudget || '');
+  const [notes, setNotes] = useState(prefilledNotes || '');
   const [consentAccepted, setConsentAccepted] = useState(false);
   const [websiteUrl, setWebsiteUrl] = useState('');
 
@@ -61,6 +65,14 @@ export function BookingSection({
       setClientEmail(prefilledEmail);
     }
   }, [prefilledEmail]);
+
+  useEffect(() => {
+    if (prefilledBudget) setBudgetRange(prefilledBudget);
+  }, [prefilledBudget]);
+
+  useEffect(() => {
+    if (prefilledNotes) setNotes(prefilledNotes);
+  }, [prefilledNotes]);
 
   useEffect(() => {
     if (!eventDate) return;

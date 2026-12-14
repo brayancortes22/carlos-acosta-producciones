@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Maximize2, Minimize2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, LayoutGrid, Maximize2, Minimize2 } from 'lucide-react';
 import type { AlbumProjectChapter } from './albumChapters';
 
 interface AlbumControlsDockProps {
@@ -14,6 +14,7 @@ interface AlbumControlsDockProps {
   onNext: () => void;
   onJumpToChapter: (index: number) => void;
   onToggleFullscreen: () => void;
+  onSwitchToGrid: () => void;
 }
 
 export function AlbumControlsDock({
@@ -29,6 +30,7 @@ export function AlbumControlsDock({
   onNext,
   onJumpToChapter,
   onToggleFullscreen,
+  onSwitchToGrid,
 }: AlbumControlsDockProps) {
   return (
     <div className="mt-4 space-y-3 px-1 sm:mt-5">
@@ -97,23 +99,35 @@ export function AlbumControlsDock({
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={onToggleFullscreen}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#38BDF8]/40 bg-[#0A1222] px-4 py-2 font-tech text-[11px] font-semibold uppercase tracking-wider text-[#38BDF8] transition hover:bg-[#38BDF8] hover:text-[#04060A]"
-        >
-          {isFullscreen ? (
-            <>
-              <Minimize2 className="h-3.5 w-3.5" />
-              Reducir vista
-            </>
-          ) : (
-            <>
-              <Maximize2 className="h-3.5 w-3.5" />
-              Ver álbum completo
-            </>
+        <div className="flex flex-wrap items-center gap-2">
+          {!isFullscreen && (
+            <button
+              type="button"
+              onClick={onSwitchToGrid}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-[#0A1222] px-3.5 py-2 font-tech text-[11px] uppercase tracking-wider text-slate-200 transition hover:border-[#38BDF8] hover:text-white"
+            >
+              <LayoutGrid className="h-3.5 w-3.5 text-[#38BDF8]" />
+              Tarjetas
+            </button>
           )}
-        </button>
+          <button
+            type="button"
+            onClick={onToggleFullscreen}
+            className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#38BDF8]/40 bg-[#0A1222] px-4 py-2 font-tech text-[11px] font-semibold uppercase tracking-wider text-[#38BDF8] transition hover:bg-[#38BDF8] hover:text-[#04060A]"
+          >
+            {isFullscreen ? (
+              <>
+                <Minimize2 className="h-3.5 w-3.5" />
+                Reducir vista
+              </>
+            ) : (
+              <>
+                <Maximize2 className="h-3.5 w-3.5" />
+                Ver álbum completo
+              </>
+            )}
+          </button>
+        </div>
       </div>
     </div>
   );

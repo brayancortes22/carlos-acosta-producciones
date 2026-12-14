@@ -1,4 +1,5 @@
 import { Component, type ReactNode } from 'react';
+import { assetUrl } from '../utils/assetUrl';
 
 interface Props {
   children: ReactNode;
@@ -21,7 +22,7 @@ export class ThreeErrorBoundary extends Component<Props, State> {
         <div
           aria-hidden="true"
           className="pointer-events-none fixed inset-0 z-10 opacity-20 bg-cover bg-center"
-          style={{ backgroundImage: "url('/assets/aerial-night-plate.webp')" }}
+          style={{ backgroundImage: `url('${assetUrl('/assets/aerial-night-plate.webp')}')` }}
         />
       );
     }

@@ -52,8 +52,9 @@ export class CinemaStageScene {
 
     this.renderer = new THREE.WebGLRenderer({
       canvas: options.canvas,
-      antialias: true,
+      antialias: window.innerWidth >= 900,
       alpha: true,
+      stencil: false,
       powerPreference: 'high-performance',
     });
     this.renderer.toneMapping = THREE.NoToneMapping;
@@ -111,6 +112,7 @@ export class CinemaStageScene {
 
   setRouteMode(activeOnHome: boolean): void {
     this.activeOnHome = activeOnHome;
+    this.renderer.domElement.style.visibility = activeOnHome ? 'visible' : 'hidden';
     if (!activeOnHome) {
       this.sleep();
       return;
@@ -153,7 +155,7 @@ export class CinemaStageScene {
 
   resize(width: number, height: number): void {
     if (width <= 0 || height <= 0 || this.isDisposed) return;
-    const dprCap = width < 768 ? 1.05 : 1.15;
+    const dprCap = width < 768 ? 1.0 : 1.1;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprCap));
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();

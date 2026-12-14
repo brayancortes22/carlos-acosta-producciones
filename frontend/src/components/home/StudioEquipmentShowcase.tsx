@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { Aperture, ArrowRight, Film, Layers, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { PortfolioItem } from '../../types/studio';
+import { assetUrl } from '../../utils/assetUrl';
 
 interface StudioEquipmentShowcaseProps {
   featuredItems: PortfolioItem[];
@@ -11,25 +12,25 @@ const GEAR_ITEMS = [
   {
     name: 'Rig Cinema 4K & Audio',
     role: 'Rodaje Comercial & Entrevistas',
-    image: '/assets/props/camera-rig.webp',
+    image: assetUrl('/assets/props/camera-rig.webp'),
     icon: Film,
   },
   {
     name: 'Óptica Telefoto & Prime f/1.4',
     role: 'Retrato & Fotografía de Producto',
-    image: '/assets/props/cinema-lens.webp',
+    image: assetUrl('/assets/props/cinema-lens.webp'),
     icon: Aperture,
   },
   {
     name: 'Claqueta & Etalonaje RAW',
     role: 'Dirección, Guion & Postproducción',
-    image: '/assets/props/clapperboard.webp',
+    image: assetUrl('/assets/props/clapperboard.webp'),
     icon: Layers,
   },
   {
     name: 'Iluminación LED RGB Portátil',
     role: 'Luz Controlada en Estudio y Locación',
-    image: '/assets/props/studio-led.webp',
+    image: assetUrl('/assets/props/studio-led.webp'),
     icon: Sparkles,
   },
 ];

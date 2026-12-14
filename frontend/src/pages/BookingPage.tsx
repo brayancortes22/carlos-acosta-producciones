@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { BookingSection } from '../components/BookingSection';
+import { BudgetCalculatorInteractive } from '../components/BudgetCalculatorInteractive';
 import { PageAtmosphericHeader } from '../components/common/PageAtmosphericHeader';
 import { PricingSection } from '../components/PricingSection';
 import type { ServiceItem, SiteSettings } from '../types/studio';
@@ -15,6 +16,8 @@ export function BookingPage({ services, settings }: BookingPageProps) {
   const initialSlug = searchParams.get('service') || services[0]?.slug || 'filmacion-drones';
   const initialEmail = searchParams.get('email') || '';
   const [selectedSlug, setSelectedSlug] = useState(initialSlug);
+  const [budgetText, setBudgetText] = useState('');
+  const [budgetNotes, setBudgetNotes] = useState('');
 
   useEffect(() => {
     const paramSlug = searchParams.get('service');
@@ -34,7 +37,7 @@ export function BookingPage({ services, settings }: BookingPageProps) {
         eyebrow="Tarifas Transparentes & Disponibilidad"
         title="Costos y"
         accentWord="Agendamiento"
-        subtitle="Consulta el alcance de cada servicio o cotiza tu producción a medida y bloquea tu franja de rodaje sin cruces horarios."
+        subtitle="Consulta el alcance de cada servicio, arma tu presupuesto combinado interactivo y bloquea tu franja de rodaje sin cruces horarios."
       />
 
       <PricingSection
@@ -45,11 +48,23 @@ export function BookingPage({ services, settings }: BookingPageProps) {
         }}
       />
 
+      <BudgetCalculatorInteractive
+        services={services}
+        onApplyBudget={({ primaryServiceSlug, budgetText: nextBudget, detailsSummary }) => {
+          setSelectedSlug(primaryServiceSlug);
+          setBudgetText(nextBudget);
+          setBudgetNotes(detailsSummary);
+          document.getElementById('agendar')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }}
+      />
+
       <BookingSection
         services={services}
         settings={settings}
         preselectedServiceSlug={selectedSlug}
         prefilledEmail={initialEmail}
+        prefilledBudget={budgetText}
+        prefilledNotes={budgetNotes}
       />
     </div>
   );

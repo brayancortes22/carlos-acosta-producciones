@@ -1,6 +1,7 @@
 import { ArrowDown, Laptop } from 'lucide-react';
 import type { RefObject } from 'react';
 import type { SiteSettings } from '../../types/studio';
+import { assetUrl } from '../../utils/assetUrl';
 import { FounderLanyardBadge } from './FounderLanyardBadge';
 
 export type DiveVisualPhase = 'hero' | 'diving' | 'case' | 'exiting';
@@ -33,7 +34,7 @@ export function FounderHeroStage({
     >
       {/* Capa 0: Placa de estudio Midnight Sapphire */}
       <img
-        src="/assets/carlos-studio-plate.webp"
+        src={assetUrl('/assets/carlos-studio-plate.webp')}
         alt="Carlos Acosta en estudio cinematográfico Midnight Sapphire"
         width={1536}
         height={1024}
@@ -77,7 +78,7 @@ export function FounderHeroStage({
 
       {/* Capa 4: Recorte transparente pixel-aligned encima de las letras */}
       <img
-        src="/assets/carlos-studio-cutout.webp"
+        src={assetUrl('/assets/carlos-studio-cutout.webp')}
         alt={`${founderName} con dron cinematográfico y portátil de producción`}
         width={1536}
         height={1024}

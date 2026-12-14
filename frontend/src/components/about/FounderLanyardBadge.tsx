@@ -1,4 +1,5 @@
 import type { SiteSettings } from '../../types/studio';
+import { assetUrl } from '../../utils/assetUrl';
 import { useLanyardSpring } from './useLanyardSpring';
 
 interface FounderLanyardBadgeProps {
@@ -26,7 +27,7 @@ export function FounderLanyardBadge({
       title="Jala y suelta la credencial"
     >
       <img
-        src="/assets/carlos-lanyard-alpha.webp"
+        src={assetUrl('/assets/carlos-lanyard-alpha.webp')}
         alt="Credencial oficial de director y piloto UAS"
         width={582}
         height={1030}
@@ -61,7 +62,7 @@ export function FounderLanyardBadge({
           aria-hidden="true"
           className="mx-auto my-[3%] h-[34%] w-[48%] rounded-[4px] bg-[#dfe4e1] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.08)]"
           style={{
-            backgroundImage: "url('/assets/carlos-studio-cutout.webp')",
+            backgroundImage: `url('${assetUrl('/assets/carlos-studio-cutout.webp')}')`,
             backgroundSize: '280% auto',
             backgroundPosition: '50% 10%',
             backgroundRepeat: 'no-repeat',
