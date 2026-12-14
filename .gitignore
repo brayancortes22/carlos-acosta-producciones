@@ -3,7 +3,9 @@ dist
 .env
 *.local
 .tmp
+.qa
 .qa_tmp
+*.tsbuildinfo
 backend/data/*.db
 backend/data/*.db-*
 backend/uploads

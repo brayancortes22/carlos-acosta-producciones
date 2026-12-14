@@ -45,6 +45,10 @@ export interface PortfolioItem {
   featured: boolean;
   published: boolean;
   sortOrder: number;
+  projectGroup?: string | null;
+  clientName?: string | null;
+  packageBundle?: string | null;
+  marketingSummary?: string | null;
   createdAt: string;
 }
 

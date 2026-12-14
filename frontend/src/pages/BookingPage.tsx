@@ -13,12 +13,16 @@ interface BookingPageProps {
 export function BookingPage({ services, settings }: BookingPageProps) {
   const [searchParams] = useSearchParams();
   const initialSlug = searchParams.get('service') || services[0]?.slug || 'filmacion-drones';
+  const initialEmail = searchParams.get('email') || '';
   const [selectedSlug, setSelectedSlug] = useState(initialSlug);
 
   useEffect(() => {
     const paramSlug = searchParams.get('service');
+    const paramEmail = searchParams.get('email');
     if (paramSlug) {
       setSelectedSlug(paramSlug);
+      document.getElementById('agendar')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (paramEmail) {
       document.getElementById('agendar')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }, [searchParams]);
@@ -45,6 +49,7 @@ export function BookingPage({ services, settings }: BookingPageProps) {
         services={services}
         settings={settings}
         preselectedServiceSlug={selectedSlug}
+        prefilledEmail={initialEmail}
       />
     </div>
   );

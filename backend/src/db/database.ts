@@ -59,6 +59,10 @@ export function openDatabase(dataDir: string): DatabaseSync {
       featured INTEGER NOT NULL DEFAULT 0,
       published INTEGER NOT NULL DEFAULT 1,
       sort_order INTEGER NOT NULL DEFAULT 0,
+      project_group TEXT,
+      client_name TEXT,
+      package_bundle TEXT,
+      marketing_summary TEXT,
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
 
@@ -95,6 +99,23 @@ export function openDatabase(dataDir: string): DatabaseSync {
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
   `);
+
+  const existingCols = new Set(
+    (
+      db.prepare('PRAGMA table_info(portfolio_items)').all() as Array<{ name: string }>
+    ).map((col) => col.name),
+  );
+  const optionalCols: Array<[string, string]> = [
+    ['project_group', 'TEXT'],
+    ['client_name', 'TEXT'],
+    ['package_bundle', 'TEXT'],
+    ['marketing_summary', 'TEXT'],
+  ];
+  for (const [colName, colType] of optionalCols) {
+    if (!existingCols.has(colName)) {
+      db.exec(`ALTER TABLE portfolio_items ADD COLUMN ${colName} ${colType};`);
+    }
+  }
 
   return db;
 }

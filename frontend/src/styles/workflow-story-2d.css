@@ -1,0 +1,225 @@
+@keyframes ca2dPhotoPopA {
+  0%,
+  8% {
+    opacity: 0;
+    transform: translate3d(-10px, 14px, 0) scale(0.76) rotate(-8deg);
+  }
+  16%,
+  86% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotate(-4deg);
+  }
+  94%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0) scale(0.92);
+  }
+}
+
+@keyframes ca2dPhotoPopB {
+  0%,
+  26% {
+    opacity: 0;
+    transform: translate3d(8px, 16px, 0) scale(0.76) rotate(7deg);
+  }
+  34%,
+  86% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotate(3deg);
+  }
+  94%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0) scale(0.92);
+  }
+}
+
+@keyframes ca2dShutterBlink {
+  0%,
+  12%,
+  24%,
+  30%,
+  100% {
+    opacity: 0;
+  }
+  14%,
+  32% {
+    opacity: 0.72;
+  }
+}
+
+@keyframes ca2dColorGrade {
+  0%,
+  100% {
+    filter: saturate(0.35) contrast(0.9) brightness(0.88);
+  }
+  50% {
+    filter: saturate(1.55) contrast(1.14) brightness(1.06);
+  }
+}
+
+@keyframes ca2dSliderThumb {
+  0%,
+  100% {
+    transform: translateX(0px);
+  }
+  50% {
+    transform: translateX(64px);
+  }
+}
+
+@keyframes ca2dCutBlade {
+  0%,
+  20% {
+    transform: translateY(-6px);
+  }
+  42%,
+  65% {
+    transform: translateY(14px);
+  }
+  85%,
+  100% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes ca2dTrimClipShift {
+  0%,
+  42% {
+    transform: translateX(0px);
+  }
+  60%,
+  88% {
+    transform: translateX(-22px);
+  }
+  100% {
+    transform: translateX(0px);
+  }
+}
+
+@keyframes ca2dPacketArc {
+  0% {
+    opacity: 0;
+    transform: translate(0px, 8px) scale(0.75);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(35px, -18px) scale(1.02);
+  }
+  65% {
+    opacity: 1;
+    transform: translate(110px, -10px) scale(0.96);
+  }
+  82%,
+  100% {
+    opacity: 0;
+    transform: translate(135px, 6px) scale(0.75);
+  }
+}
+
+@keyframes ca2dDoneBadge {
+  0%,
+  58% {
+    transform: scale(0.85);
+    opacity: 0.45;
+  }
+  72%,
+  92% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.85);
+    opacity: 0.45;
+  }
+}
+
+@keyframes ca2dCaptureDroneHover {
+  0%,
+  100% {
+    transform: translate(236px, 38px) rotate(-4deg);
+  }
+  50% {
+    transform: translate(284px, 48px) rotate(4deg);
+  }
+}
+
+@keyframes ca2dStoryRotor {
+  0% {
+    transform: scaleX(1);
+  }
+  50% {
+    transform: scaleX(0.28);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.ca-story-drone-hover {
+  animation: ca2dCaptureDroneHover 6.5s ease-in-out infinite;
+}
+
+.ca-story-rotor {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ca2dStoryRotor 0.14s linear infinite;
+}
+
+.ca-story-photo-a {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ca2dPhotoPopA 4.8s cubic-bezier(0.2, 0.85, 0.25, 1) infinite;
+}
+
+.ca-story-photo-b {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ca2dPhotoPopB 4.8s cubic-bezier(0.2, 0.85, 0.25, 1) infinite;
+}
+
+.ca-story-flash {
+  animation: ca2dShutterBlink 4.8s ease-out infinite;
+}
+
+.ca-story-grade-preview {
+  animation: ca2dColorGrade 5.2s ease-in-out infinite;
+}
+
+.ca-story-slider-knob {
+  animation: ca2dSliderThumb 5.2s ease-in-out infinite;
+}
+
+.ca-story-blade {
+  animation: ca2dCutBlade 4.2s ease-in-out infinite;
+}
+
+.ca-story-clip-shift {
+  animation: ca2dTrimClipShift 4.2s ease-in-out infinite;
+}
+
+.ca-story-packet {
+  animation: ca2dPacketArc 3.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.ca-story-done-badge {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ca2dDoneBadge 3.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ca-story-drone-hover,
+  .ca-story-rotor,
+  .ca-story-photo-a,
+  .ca-story-photo-b,
+  .ca-story-flash,
+  .ca-story-grade-preview,
+  .ca-story-slider-knob,
+  .ca-story-blade,
+  .ca-story-clip-shift,
+  .ca-story-packet,
+  .ca-story-done-badge {
+    animation: none !important;
+  }
+}

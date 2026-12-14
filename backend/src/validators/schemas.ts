@@ -25,6 +25,30 @@ export const createPortfolioMetaSchema = z.object({
   title: z.string().trim().min(3, 'Título requerido').max(140),
   caption: z.string().trim().max(600).default(''),
   category: z.enum(categories),
+  projectGroup: z
+    .string()
+    .trim()
+    .max(80)
+    .optional()
+    .transform((v) => (v && v.length > 0 ? v : null)),
+  clientName: z
+    .string()
+    .trim()
+    .max(140)
+    .optional()
+    .transform((v) => (v && v.length > 0 ? v : null)),
+  packageBundle: z
+    .string()
+    .trim()
+    .max(180)
+    .optional()
+    .transform((v) => (v && v.length > 0 ? v : null)),
+  marketingSummary: z
+    .string()
+    .trim()
+    .max(420)
+    .optional()
+    .transform((v) => (v && v.length > 0 ? v : null)),
   featured: z
     .union([z.boolean(), z.enum(['true', 'false', '1', '0'])])
     .optional()
@@ -39,6 +63,10 @@ export const updatePortfolioSchema = z.object({
   title: z.string().trim().min(3).max(140).optional(),
   caption: z.string().trim().max(600).optional(),
   category: z.enum(categories).optional(),
+  projectGroup: z.string().trim().max(80).nullable().optional(),
+  clientName: z.string().trim().max(140).nullable().optional(),
+  packageBundle: z.string().trim().max(180).nullable().optional(),
+  marketingSummary: z.string().trim().max(420).nullable().optional(),
   featured: z.boolean().optional(),
   published: z.boolean().optional(),
 });

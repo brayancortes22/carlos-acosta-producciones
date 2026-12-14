@@ -1,2 +1,5 @@
 @import 'tailwindcss';
 @import './tokens/theme.css';
+@import './styles/founder-dive.css';
+@import './styles/footer-heritage.css';
+@import './styles/album-book.css';

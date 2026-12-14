@@ -4,6 +4,9 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  resolve: {
+    alias: [{ find: /^three$/, replacement: 'three/src/Three.js' }],
+  },
   server: {
     port: 5173,
     proxy: {
@@ -18,6 +21,11 @@ export default defineConfig({
     },
   },
   build: {
+    target: 'esnext',
+    minify: 'terser',
+    terserOptions: {
+      ecma: 2020,
+    },
     outDir: 'dist',
     sourcemap: false,
     rollupOptions: {

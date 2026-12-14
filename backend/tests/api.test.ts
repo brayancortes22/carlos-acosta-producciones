@@ -185,6 +185,10 @@ describe('Carlos Acosta Producciones API & Media Pipeline', () => {
     imgForm.append('title', 'Toma Nocturna Drone Test');
     imgForm.append('caption', 'Prueba automatizada Sharp a WebP');
     imgForm.append('category', 'drone');
+    imgForm.append('projectGroup', 'hotel-altura-test');
+    imgForm.append('clientName', 'Hotel Altura S.A.');
+    imgForm.append('packageBundle', 'Paquete Foto + Video + Dron');
+    imgForm.append('marketingSummary', 'Cobertura nocturna + pauta en redes sociales.');
     imgForm.append('featured', 'true');
     imgForm.append('media', new Blob([pngBuffer], { type: 'image/png' }), 'test-shot.png');
 
@@ -195,9 +199,19 @@ describe('Carlos Acosta Producciones API & Media Pipeline', () => {
     });
     assert.equal(imgUpload.status, 201);
     const imgJson = (await imgUpload.json()) as {
-      item: { id: number; mediaType: string; fileUrl: string };
+      item: {
+        id: number;
+        mediaType: string;
+        fileUrl: string;
+        projectGroup: string | null;
+        clientName: string | null;
+        packageBundle: string | null;
+      };
     };
     assert.equal(imgJson.item.mediaType, 'image');
+    assert.equal(imgJson.item.projectGroup, 'hotel-altura-test');
+    assert.equal(imgJson.item.clientName, 'Hotel Altura S.A.');
+    assert.equal(imgJson.item.packageBundle, 'Paquete Foto + Video + Dron');
     assert.match(imgJson.item.fileUrl, /^\/uploads\/images\/.*\.webp$/);
 
     const servedWebp = await fetch(`${baseUrl}${imgJson.item.fileUrl}`);

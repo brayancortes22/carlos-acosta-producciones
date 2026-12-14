@@ -1,7 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import {
   BrowserRouter,
-  Navigate,
   Route,
   Routes,
   useLocation,
@@ -28,6 +27,9 @@ const BookingPage = lazy(() =>
 );
 const CmsAdminPage = lazy(() =>
   import('./pages/CmsAdminPage').then((m) => ({ default: m.CmsAdminPage })),
+);
+const NotFoundPage = lazy(() =>
+  import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })),
 );
 
 function StudioRouterShell() {
@@ -110,8 +112,14 @@ function StudioRouterShell() {
                 />
               }
             />
-            <Route path="/catalogo" element={<CatalogPage items={portfolio} />} />
-            <Route path="/quienes-somos" element={<AboutPage settings={settings} />} />
+            <Route
+              path="/catalogo"
+              element={<CatalogPage items={portfolio} services={services} />}
+            />
+            <Route
+              path="/quienes-somos"
+              element={<AboutPage settings={settings} portfolio={portfolio} />}
+            />
             <Route
               path="/agendar"
               element={<BookingPage services={services} settings={settings} />}
@@ -125,7 +133,7 @@ function StudioRouterShell() {
               path="/terminos"
               element={<LegalPage settings={settings} mode="terms" />}
             />
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </Suspense>
       </main>

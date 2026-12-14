@@ -39,10 +39,18 @@ interface RawPortfolioRow {
   featured: number;
   published: number;
   sort_order: number;
+  project_group: string | null;
+  client_name: string | null;
+  package_bundle: string | null;
+  marketing_summary: string | null;
   created_at: string;
 }
 
-const INTERNAL_SETTING_KEYS = new Set(['initial_seed_v1']);
+const INTERNAL_SETTING_KEYS = new Set([
+  'initial_seed_v1',
+  'starter_packages_v2',
+  'starter_packages_v3',
+]);
 
 function mapService(row: RawServiceRow): ServiceRecord {
   let deliverables: string[] = [];
@@ -92,6 +100,10 @@ function mapPortfolio(row: RawPortfolioRow): PortfolioItemRecord {
     featured: row.featured === 1,
     published: row.published === 1,
     sortOrder: row.sort_order,
+    projectGroup: row.project_group ?? null,
+    clientName: row.client_name ?? null,
+    packageBundle: row.package_bundle ?? null,
+    marketingSummary: row.marketing_summary ?? null,
     createdAt: row.created_at,
   };
 }
@@ -192,6 +204,10 @@ export function insertPortfolioItem(
     durationSeconds: number | null;
     featured: boolean;
     published: boolean;
+    projectGroup?: string | null;
+    clientName?: string | null;
+    packageBundle?: string | null;
+    marketingSummary?: string | null;
   },
 ): PortfolioItemRecord {
   const res = db
@@ -199,8 +215,9 @@ export function insertPortfolioItem(
       INSERT INTO portfolio_items (
         title, caption, category, media_type, file_url, poster_url,
         aspect_ratio, original_bytes, optimized_bytes, duration_seconds,
-        featured, published, sort_order
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)
+        featured, published, project_group, client_name, package_bundle,
+        marketing_summary, sort_order
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)
     `)
     .run(
       input.title,
@@ -215,6 +232,10 @@ export function insertPortfolioItem(
       input.durationSeconds,
       input.featured ? 1 : 0,
       input.published ? 1 : 0,
+      input.projectGroup ?? null,
+      input.clientName ?? null,
+      input.packageBundle ?? null,
+      input.marketingSummary ?? null,
     );
 
   const row = db
@@ -230,6 +251,10 @@ export function updatePortfolioItemById(
     title: string;
     caption: string;
     category: ServiceCategory;
+    projectGroup: string | null;
+    clientName: string | null;
+    packageBundle: string | null;
+    marketingSummary: string | null;
     featured: boolean;
     published: boolean;
   }>,
@@ -241,7 +266,8 @@ export function updatePortfolioItemById(
 
   db.prepare(`
     UPDATE portfolio_items
-    SET title = ?, caption = ?, category = ?, featured = ?, published = ?
+    SET title = ?, caption = ?, category = ?, featured = ?, published = ?,
+        project_group = ?, client_name = ?, package_bundle = ?, marketing_summary = ?
     WHERE id = ?
   `).run(
     patch.title ?? existing.title,
@@ -249,6 +275,10 @@ export function updatePortfolioItemById(
     patch.category ?? existing.category,
     patch.featured !== undefined ? (patch.featured ? 1 : 0) : existing.featured,
     patch.published !== undefined ? (patch.published ? 1 : 0) : existing.published,
+    patch.projectGroup !== undefined ? patch.projectGroup : existing.project_group,
+    patch.clientName !== undefined ? patch.clientName : existing.client_name,
+    patch.packageBundle !== undefined ? patch.packageBundle : existing.package_bundle,
+    patch.marketingSummary !== undefined ? patch.marketingSummary : existing.marketing_summary,
     id,
   );
 

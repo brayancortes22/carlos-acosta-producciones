@@ -15,6 +15,7 @@ interface BookingSectionProps {
   services: ServiceItem[];
   settings: SiteSettings;
   preselectedServiceSlug: string;
+  prefilledEmail?: string;
 }
 
 const SLOTS: TimeSlot[] = ['manana', 'tarde', 'noche', 'jornada'];
@@ -27,9 +28,10 @@ export function BookingSection({
   services,
   settings,
   preselectedServiceSlug,
+  prefilledEmail,
 }: BookingSectionProps) {
   const [clientName, setClientName] = useState('');
-  const [clientEmail, setClientEmail] = useState('');
+  const [clientEmail, setClientEmail] = useState(prefilledEmail || '');
   const [clientPhone, setClientPhone] = useState('');
   const [companyName, setCompanyName] = useState('');
   const [serviceSlug, setServiceSlug] = useState(
@@ -53,6 +55,12 @@ export function BookingSection({
       setServiceSlug(preselectedServiceSlug);
     }
   }, [preselectedServiceSlug]);
+
+  useEffect(() => {
+    if (prefilledEmail) {
+      setClientEmail(prefilledEmail);
+    }
+  }, [prefilledEmail]);
 
   useEffect(() => {
     if (!eventDate) return;

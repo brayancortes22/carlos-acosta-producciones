@@ -58,7 +58,7 @@ export function PortfolioLightbox({
       role="dialog"
       aria-modal="true"
       aria-label={activeItem.title}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/88 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-[150] flex items-center justify-center bg-black/88 p-4 backdrop-blur-md"
       onClick={() => onSelect(null)}
     >
       <div
