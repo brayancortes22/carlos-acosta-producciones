@@ -26,7 +26,43 @@ export class ApiError extends Error {
 
 class StaticHostFallbackError extends Error {}
 
+const CROSS_ORIGIN_TOKEN_KEY = 'ca_studio_cross_origin_token';
+
+function isCrossOriginApi(): boolean {
+  if (typeof window === 'undefined') return false;
+  const resolved = apiUrl('/api/health');
+  if (!resolved.startsWith('http://') && !resolved.startsWith('https://')) return false;
+  try {
+    return new URL(resolved).origin !== window.location.origin;
+  } catch {
+    return false;
+  }
+}
+
+function getCrossOriginToken(): string | null {
+  if (!isCrossOriginApi()) return null;
+  try {
+    return window.sessionStorage.getItem(CROSS_ORIGIN_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function setCrossOriginToken(token: string | null): void {
+  if (typeof window === 'undefined') return;
+  try {
+    if (!token || !isCrossOriginApi()) {
+      window.sessionStorage.removeItem(CROSS_ORIGIN_TOKEN_KEY);
+    } else {
+      window.sessionStorage.setItem(CROSS_ORIGIN_TOKEN_KEY, token);
+    }
+  } catch {
+    // Modo privado estricto sin sessionStorage disponible
+  }
+}
+
 async function requestJson<T>(url: string, init: RequestInit = {}): Promise<T> {
+  const crossToken = getCrossOriginToken();
   let response: Response;
   try {
     response = await fetch(apiUrl(url), {
@@ -34,6 +70,7 @@ async function requestJson<T>(url: string, init: RequestInit = {}): Promise<T> {
       ...init,
       headers: {
         ...(init.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
+        ...(crossToken ? { Authorization: `Bearer ${crossToken}` } : {}),
         ...(init.headers ?? {}),
       },
     });
@@ -50,6 +87,9 @@ async function requestJson<T>(url: string, init: RequestInit = {}): Promise<T> {
 
   const data = (await response.json().catch(() => ({}))) as { error?: string } & T;
   if (!response.ok) {
+    if (response.status === 401) {
+      setCrossOriginToken(null);
+    }
     throw new ApiError(data.error ?? `Error HTTP ${response.status}`, response.status);
   }
   return data;
@@ -120,19 +160,25 @@ export function submitAppointment(payload: {
   });
 }
 
-export function loginAdmin(email: string, password: string) {
-  return requestJson<{ user: AdminUser }>('/api/auth/login', {
+export async function loginAdmin(email: string, password: string) {
+  const res = await requestJson<{ user: AdminUser; token?: string }>('/api/auth/login', {
     method: 'POST',
     body: JSON.stringify({ email, password }),
   });
+  setCrossOriginToken(res.token ?? null);
+  return { user: res.user };
 }
 
 export function fetchCurrentAdmin() {
   return requestJson<{ authenticated?: boolean; user: AdminUser | null }>('/api/auth/me');
 }
 
-export function logoutAdmin() {
-  return requestJson<{ ok: boolean }>('/api/auth/logout', { method: 'POST' });
+export async function logoutAdmin() {
+  try {
+    return await requestJson<{ ok: boolean }>('/api/auth/logout', { method: 'POST' });
+  } finally {
+    setCrossOriginToken(null);
+  }
 }
 
 export function fetchAdminServices() {
@@ -191,6 +237,10 @@ export function uploadPortfolioMedia(
     const xhr = new XMLHttpRequest();
     xhr.open('POST', apiUrl('/api/cms/portfolio'));
     xhr.withCredentials = true;
+    const crossToken = getCrossOriginToken();
+    if (crossToken) {
+      xhr.setRequestHeader('Authorization', `Bearer ${crossToken}`);
+    }
 
     xhr.upload.onprogress = (event) => {
       if (event.lengthComputable && onProgress) {

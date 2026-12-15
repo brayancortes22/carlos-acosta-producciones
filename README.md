@@ -41,12 +41,16 @@ Plataforma audiovisual integral para **Carlos Acosta Producciones (`C.A PRODUCCI
    npm run dev:frontend
    ```
 
-## Despliegue en GitHub Pages (Preview Estática) y Hostinger VPS KVM 2 (Producción Full)
-1. **Preview Visual Pública en GitHub Pages (`.github/workflows/deploy-pages.yml`):** Cada actualización en `qa` o `production`/`main` compila el frontend (`VITE_BASE_PATH=/<repo>/`) y publica en GitHub Pages con enrutamiento SPA (`404.html` ➔ `index.html`) y rutas relativas resueltas vía `assetUrl()`. En modo estático sin servidor Node, `api/client.ts` carga el catálogo y servicios demostrativos (`staticDemoData.ts`), permitiendo explorar el Hero 3D, `/quienes-somos`, `/catalogo` (Álbum Virtual & Tarjetas) y `/agendar` (calculadora), mientras que la consola CMS con persistencia SQLite/FFmpeg requiere backend activo.
-2. **Producción Completa en Hostinger VPS KVM 2 (Ubuntu + Docker + Caddy/Nginx Proxy con HTTPS):** Clonar el repositorio y configurar `.env` con un `JWT_SECRET` seguro (mínimo 32 caracteres aleatorios) y una contraseña administrativa robusta (`ADMIN_INITIAL_PASSWORD`).
-3. Levantar el contenedor con persistencia de base de datos SQLite y multimedia optimizada:
+## Despliegue en GitHub Pages, Railway (Docker Full-Stack) y Hostinger VPS KVM 2
+1. **Preview Visual Pública en GitHub Pages (`.github/workflows/deploy-pages.yml`):** Cada actualización en `qa` o `production`/`main` compila el frontend (`VITE_BASE_PATH=/<repo>/`) y publica en GitHub Pages con enrutamiento SPA (`404.html` ➔ `index.html`) y rutas relativas resueltas vía `assetUrl()`. Si `vars.VITE_API_BASE_URL` apunta a un backend activo (por ejemplo en Railway), las consultas públicas, reservas y sesión CMS (`/api/auth/login` + `Bearer` cross-origin) consumen la API real en vivo; sin `VITE_API_BASE_URL`, `api/client.ts` carga el catálogo y servicios demostrativos (`staticDemoData.ts`).
+2. **Backend + Full-Stack en Railway (`Dockerfile` + Volumen Persistente `/app/storage`):**
+   - Usa [`Dockerfile`](./Dockerfile) (`node:24-bookworm-slim` + `ffmpeg`) y [`.dockerignore`](./.dockerignore) sirviendo tanto el frontend compilado en `/` como `/api/*` y `/uploads/*`.
+   - Volumen persistente único montado en `/app/storage` con variables `DATA_DIR=/app/storage/data` y `UPLOADS_DIR=/app/storage/uploads` para conservar SQLite (`studio.db`) y multimedia WebP/MP4 entre redespliegues.
+   - Variables requeridas en producción: `NODE_ENV=production`, `PORT=4000`, `FFMPEG_PATH=ffmpeg`, `MAX_UPLOAD_MB=350`, `JWT_SECRET` (aleatorio >= 32 bytes), `ADMIN_EMAIL`, `ADMIN_INITIAL_PASSWORD` y `CORS_ORIGIN` (`https://brayancortes22.github.io,<url-railway>`). La configuración de [env.ts](./backend/src/config/env.ts) añade además `RAILWAY_PUBLIC_DOMAIN` y habilita cookies `SameSite=None; Secure` cuando existen orígenes HTTPS externos.
+3. **Producción Completa en Hostinger VPS KVM 2 (Ubuntu + Docker + Caddy/Nginx Proxy con HTTPS):** Clonar el repositorio y configurar `.env` con un `JWT_SECRET` seguro (mínimo 32 caracteres aleatorios) y una contraseña administrativa robusta (`ADMIN_INITIAL_PASSWORD`).
+4. Levantar el contenedor con persistencia de base de datos SQLite y multimedia optimizada:
    ```bash
    docker compose up -d --build
    ```
-4. Los volúmenes `studio_data` y `studio_uploads` preservan la base de datos y las piezas `.webp`/`.mp4` entre actualizaciones.
-5. La interfaz `StorageProvider` (`backend/src/services/storageProvider.ts`) permite migrar el almacenamiento en el futuro a **Cloudflare R2** sin cambiar las rutas de subida ni el CMS.
+5. Los volúmenes `ca_data` y `ca_uploads` ([docker-compose.yml](./docker-compose.yml)) preservan la base de datos y las piezas `.webp`/`.mp4` entre actualizaciones.
+6. La interfaz `StorageProvider` (`backend/src/services/storageProvider.ts`) permite migrar el almacenamiento en el futuro a **Cloudflare R2** o S3 Buckets sin cambiar las rutas de subida ni el CMS.

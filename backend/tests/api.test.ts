@@ -145,9 +145,21 @@ describe('Carlos Acosta Producciones API & Media Pipeline', () => {
       }),
     });
     assert.equal(loginRes.status, 200);
+    const loginJson = (await loginRes.json()) as { user: { email: string }; token?: string };
+    assert.ok(loginJson.token && loginJson.token.length > 20);
     const setCookie = loginRes.headers.get('set-cookie');
     assert.ok(setCookie && setCookie.includes('ca_studio_token='));
     adminCookie = setCookie.split(';')[0] ?? '';
+
+    const bearerMeRes = await fetch(`${baseUrl}/api/auth/me`, {
+      headers: { Authorization: `Bearer ${loginJson.token}` },
+    });
+    const bearerMeJson = (await bearerMeRes.json()) as {
+      authenticated: boolean;
+      user: { email: string } | null;
+    };
+    assert.equal(bearerMeJson.authenticated, true);
+    assert.equal(bearerMeJson.user?.email, 'acostamedinacarloseduardo@gmail.com');
 
     const adminServicesRes = await fetch(`${baseUrl}/api/cms/services`, {
       headers: { Cookie: adminCookie },

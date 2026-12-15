@@ -32,6 +32,7 @@ export interface AppConfig {
   uploadsDir: string;
   frontendDistDir: string;
   cookieSecure: boolean;
+  cookieSameSite: 'lax' | 'none';
 }
 
 function resolveStorageDir(rawValue: string | undefined, fallbackRelative: string): string {
@@ -39,11 +40,35 @@ function resolveStorageDir(rawValue: string | undefined, fallbackRelative: strin
   return path.isAbsolute(chosen) ? chosen : path.resolve(BACKEND_ROOT, chosen);
 }
 
+function buildCorsOrigins(rawOrigins: string): string[] {
+  const list = rawOrigins
+    .split(',')
+    .map((s) => s.trim().replace(/\/$/, ''))
+    .filter(Boolean);
+
+  const railwayDomain = process.env.RAILWAY_PUBLIC_DOMAIN?.trim();
+  if (railwayDomain) {
+    list.push(`https://${railwayDomain.replace(/^https?:\/\//, '').replace(/\/$/, '')}`);
+  }
+
+  return Array.from(new Set(list));
+}
+
+function shouldUseCrossSiteCookie(cookieSecure: boolean, corsOrigins: string[]): boolean {
+  if (!cookieSecure) return false;
+  const railwayDomain = process.env.RAILWAY_PUBLIC_DOMAIN?.trim().replace(/^https?:\/\//, '').replace(/\/$/, '');
+  return corsOrigins.some((origin) => {
+    if (!origin.startsWith('https://')) return false;
+    return railwayDomain ? origin !== `https://${railwayDomain}` : true;
+  });
+}
+
 export function loadConfig(overrides: Partial<AppConfig> = {}): AppConfig {
   const nodeEnv = overrides.nodeEnv ?? process.env.NODE_ENV ?? 'development';
   const rawOrigins = process.env.CORS_ORIGIN ?? 'http://localhost:5173';
-  const corsOrigins = overrides.corsOrigins ?? rawOrigins.split(',').map((s) => s.trim()).filter(Boolean);
+  const corsOrigins = overrides.corsOrigins ?? buildCorsOrigins(rawOrigins);
   const maxUploadMb = Number(process.env.MAX_UPLOAD_MB ?? 350);
+  const cookieSecure = overrides.cookieSecure ?? nodeEnv === 'production';
 
   return {
     nodeEnv,
@@ -67,6 +92,9 @@ export function loadConfig(overrides: Partial<AppConfig> = {}): AppConfig {
     uploadsDir: overrides.uploadsDir ?? resolveStorageDir(process.env.UPLOADS_DIR, './uploads'),
     frontendDistDir:
       overrides.frontendDistDir ?? path.resolve(WORKSPACE_ROOT, 'frontend', 'dist'),
-    cookieSecure: overrides.cookieSecure ?? nodeEnv === 'production',
+    cookieSecure,
+    cookieSameSite:
+      overrides.cookieSameSite ??
+      (shouldUseCrossSiteCookie(cookieSecure, corsOrigins) ? 'none' : 'lax'),
   };
 }

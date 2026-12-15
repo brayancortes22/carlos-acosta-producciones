@@ -1,4 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
+import type { Request } from 'express';
 import { SignJWT, jwtVerify } from 'jose';
 import { verifyPassword } from '../db/seed.js';
 import type { AuthSession } from '../types/domain.js';
@@ -12,6 +13,22 @@ interface UserRow {
 }
 
 export const AUTH_COOKIE_NAME = 'ca_studio_token';
+
+/** Extrae el JWT desde la cookie HttpOnly o la cabecera Authorization Bearer. */
+export function extractRequestToken(req: Request): string | null {
+  const cookieToken = req.cookies?.[AUTH_COOKIE_NAME];
+  if (typeof cookieToken === 'string' && cookieToken.trim().length > 0) {
+    return cookieToken;
+  }
+
+  const authHeader = req.headers.authorization;
+  if (typeof authHeader === 'string' && authHeader.startsWith('Bearer ')) {
+    const bearer = authHeader.slice(7).trim();
+    return bearer.length > 0 ? bearer : null;
+  }
+
+  return null;
+}
 
 function encodeSecret(secret: string): Uint8Array {
   return new TextEncoder().encode(secret);

@@ -8,6 +8,7 @@ import { recordAudit } from '../services/auditService.js';
 import {
   AUTH_COOKIE_NAME,
   authenticateUser,
+  extractRequestToken,
   signSessionToken,
   verifySessionToken,
 } from '../services/authService.js';
@@ -45,7 +46,7 @@ export function createAuthRouter(options: {
     const token = await signSessionToken(session, options.config.jwtSecret);
     res.cookie(AUTH_COOKIE_NAME, token, {
       httpOnly: true,
-      sameSite: 'lax',
+      sameSite: options.config.cookieSameSite,
       secure: options.config.cookieSecure,
       path: '/',
       maxAge: 12 * 60 * 60 * 1000,
@@ -59,23 +60,23 @@ export function createAuthRouter(options: {
       ipAddress,
     });
 
-    res.json({ user: session });
+    res.json({ user: session, token });
   });
 
   router.get('/me', async (req: AuthenticatedRequest, res) => {
-    const cookieToken = req.cookies?.[AUTH_COOKIE_NAME];
-    if (typeof cookieToken !== 'string' || !cookieToken) {
+    const rawToken = extractRequestToken(req);
+    if (!rawToken) {
       res.json({ authenticated: false, user: null });
       return;
     }
-    const session = await verifySessionToken(cookieToken, options.config.jwtSecret);
+    const session = await verifySessionToken(rawToken, options.config.jwtSecret);
     res.json({ authenticated: Boolean(session), user: session });
   });
 
   router.post('/logout', (_req, res) => {
     res.clearCookie(AUTH_COOKIE_NAME, {
       httpOnly: true,
-      sameSite: 'lax',
+      sameSite: options.config.cookieSameSite,
       secure: options.config.cookieSecure,
       path: '/',
     });
