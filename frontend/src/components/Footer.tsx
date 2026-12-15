@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import type { SiteSettings } from '../types/studio';
 import { assetUrl } from '../utils/assetUrl';
 import { buildWhatsAppUrl } from '../utils/format';
-import { FooterBackdrop2DScene } from './footer/FooterBackdrop2DScene';
+import { FooterAnamorphicStage } from './footer/FooterAnamorphicStage';
 import { FooterBottomBar } from './footer/FooterBottomBar';
 import { STUDIO_FOOTER_COLUMNS } from './footer/footerColumns';
 
@@ -14,31 +14,27 @@ interface FooterProps {
 
 export const Footer = memo(function Footer({ settings }: FooterProps) {
   const [quickEmail, setQuickEmail] = useState('');
-  const [visible, setVisible] = useState(false);
   const footerRef = useRef<HTMLElement>(null);
   const navigate = useNavigate();
 
   useEffect(() => {
-    const node = footerRef.current;
-    if (!node || typeof IntersectionObserver === 'undefined') {
-      setVisible(true);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.08 },
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
+    const el = footerRef.current;
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
+      const rect = el.getBoundingClientRect();
+      const px = (((e.clientX - rect.left) / Math.max(1, rect.width)) * 100).toFixed(2);
+      const py = (((e.clientY - rect.top) / Math.max(1, rect.height)) * 100).toFixed(2);
+      el.style.setProperty('--fx', `${px}%`);
+      el.style.setProperty('--fy', `${py}%`);
+    };
+
+    el.addEventListener('pointermove', onMove, { passive: true });
+    return () => el.removeEventListener('pointermove', onMove);
   }, []);
 
   const brandName = settings.brand_name || 'Carlos Acosta Producciones';
-  const founderName = settings.founder_name || 'Carlos Eduardo Acosta';
   const email = settings.email || 'acostamedinacarloseduardo@gmail.com';
   const phone = settings.phone_display || '+57 319 231 63 21';
   const locationLabel = settings.location_label || 'Colombia · Cobertura Nacional';
@@ -59,96 +55,31 @@ export const Footer = memo(function Footer({ settings }: FooterProps) {
   };
 
   return (
-    <footer ref={footerRef} className={`ca-footer z-20 ${visible ? 'is-visible' : ''}`}>
-      <div className="ca-footer-media" aria-hidden="true">
-        <FooterBackdrop2DScene />
-      </div>
+    <footer ref={footerRef} className="ca-footer z-20">
+      <FooterAnamorphicStage />
 
       <div className="ca-footer-inner">
-        <div className="ca-footer-grid">
-          <div className="ca-footer-brand">
-            <div className="ca-brand-lockup ca-rise" style={{ animationDelay: '0.04s' }}>
+        <div className="ca-footer-top">
+          <div>
+            <div className="mb-5 flex items-center gap-3">
               <img
                 src={assetUrl('/assets/logo-carlos-acosta.webp')}
                 alt={brandName}
                 width={912}
                 height={653}
-                className="h-12 w-auto rounded-lg object-contain sm:h-14"
+                className="h-10 w-auto object-contain"
               />
-              <p className="ca-brand-name">C.A Producciones</p>
+              <span className="h-4 w-px bg-white/15" aria-hidden="true" />
+              <span className="text-xs font-medium tracking-wide text-slate-300">{locationLabel}</span>
             </div>
-            <p className="ca-brand-blurb ca-rise" style={{ animationDelay: '0.12s' }}>
-              Fotografía profesional, drones 4K/FPV, publicidad, eventos y marketing digital
-              liderado por {founderName}.
-            </p>
-            <ul className="ca-contact-list">
-              <li className="ca-rise" style={{ animationDelay: '0.2s' }}>
-                <Mail className="h-[18px] w-[18px] shrink-0 text-[#38BDF8]" />
-                <a href={`mailto:${email}`}>{email}</a>
-              </li>
-              <li className="ca-rise" style={{ animationDelay: '0.28s' }}>
-                <Phone className="h-[18px] w-[18px] shrink-0 text-[#38BDF8]" />
-                <a href={`tel:${phone.replace(/\s+/g, '')}`} className="font-tech">
-                  {phone}
-                </a>
-              </li>
-              <li className="ca-rise" style={{ animationDelay: '0.36s' }}>
-                <MapPin className="h-[18px] w-[18px] shrink-0 text-[#38BDF8]" />
-                <span>{locationLabel}</span>
-              </li>
-            </ul>
-          </div>
 
-          {STUDIO_FOOTER_COLUMNS.map((column) => (
-            <nav key={column.title} className="ca-col" aria-label={column.ariaLabel}>
-              <h2 className="ca-col-title ca-rise" style={{ animationDelay: column.titleDelay }}>
-                {column.title}
-              </h2>
-              <ul className="ca-link-list">
-                {column.links.map((item) => (
-                  <li key={item.label} className="ca-rise" style={{ animationDelay: item.delay }}>
-                    <Link to={item.to}>{item.label}</Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          ))}
-
-          <nav className="ca-col" aria-label="Agenda y soporte">
-            <h2 className="ca-col-title ca-rise" style={{ animationDelay: '0.3s' }}>
-              Agenda
-            </h2>
-            <ul className="ca-link-list">
-              <li className="ca-rise" style={{ animationDelay: '0.38s' }}>
-                <Link to="/agendar">Costos en COP</Link>
-              </li>
-              <li className="ca-rise" style={{ animationDelay: '0.46s' }}>
-                <Link to="/agendar#agendar">Reservar Fecha Segura</Link>
-              </li>
-              <li className="ca-rise" style={{ animationDelay: '0.54s' }}>
-                <a href={waHref} target="_blank" rel="noopener noreferrer">
-                  Hablar por WhatsApp
-                </a>
-              </li>
-              <li className="ca-rise" style={{ animationDelay: '0.62s' }}>
-                <Link to="/terminos">Operación Aérea UAEAC</Link>
-              </li>
-            </ul>
-          </nav>
-
-          <div className="ca-footer-newsletter">
-            <h2 className="ca-col-title ca-rise" style={{ animationDelay: '0.4s' }}>
-              Tu Proyecto
-            </h2>
-            <p className="ca-newsletter-p ca-rise" style={{ animationDelay: '0.48s' }}>
-              Escribe tu correo para prellenar tu solicitud de cotización y verificar franjas libres
+            <h2 className="ca-footer-pitch">Tu próxima producción empieza en el aire.</h2>
+            <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-300">
+              Deja tu correo para preparar una cotización personalizada y consultar franjas libres
               de rodaje sin choques horarios.
             </p>
-            <form
-              className="ca-subscribe ca-rise"
-              style={{ animationDelay: '0.56s' }}
-              onSubmit={handleQuickStart}
-            >
+
+            <form className="ca-footer-subscribe" onSubmit={handleQuickStart}>
               <label htmlFor="ca-footer-email" className="sr-only">
                 Correo electrónico para cotización
               </label>
@@ -156,17 +87,102 @@ export const Footer = memo(function Footer({ settings }: FooterProps) {
                 id="ca-footer-email"
                 type="email"
                 name="email"
-                placeholder="Tu correo electrónico"
+                placeholder="Tu correo para cotizar"
                 autoComplete="email"
                 value={quickEmail}
                 onChange={(e) => setQuickEmail(e.target.value)}
                 required
               />
               <button type="submit" aria-label="Continuar a cotización y agenda">
-                <ArrowRight className="h-5 w-5" />
+                <ArrowRight className="h-4 w-4" />
               </button>
             </form>
+
+            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-300">
+              <a href={`mailto:${email}`} className="inline-flex items-center gap-2 hover:text-white">
+                <Mail className="h-3.5 w-3.5 text-[#38BDF8]" />
+                {email}
+              </a>
+              <a
+                href={`tel:${phone.replace(/\s+/g, '')}`}
+                className="font-tech inline-flex items-center gap-2 hover:text-white"
+              >
+                <Phone className="h-3.5 w-3.5 text-[#38BDF8]" />
+                {phone}
+              </a>
+              <span className="inline-flex items-center gap-1.5 text-slate-400">
+                <MapPin className="h-3.5 w-3.5 text-[#38BDF8]" />
+                Colombia
+              </span>
+            </div>
           </div>
+
+          <div className="ca-footer-cols">
+            {STUDIO_FOOTER_COLUMNS.map((column) => (
+              <nav key={column.title} aria-label={column.ariaLabel}>
+                <h3 className="ca-footer-col-title">{column.title}</h3>
+                <ul className="ca-footer-links">
+                  {column.links.map((item) => (
+                    <li key={item.label}>
+                      <Link to={item.to}>{item.label}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
+
+            <nav aria-label="Agenda y soporte">
+              <h3 className="ca-footer-col-title">Agenda</h3>
+              <ul className="ca-footer-links">
+                <li>
+                  <Link to="/agendar">Costos en COP</Link>
+                </li>
+                <li>
+                  <Link to="/agendar#agendar">Reservar Fecha Segura</Link>
+                </li>
+                <li>
+                  <a href={waHref} target="_blank" rel="noopener noreferrer">
+                    Hablar por WhatsApp
+                  </a>
+                </li>
+                <li>
+                  <Link to="/terminos">Operación Aérea UAEAC</Link>
+                </li>
+              </ul>
+            </nav>
+          </div>
+        </div>
+
+        <div className="ca-footer-monument" aria-hidden="true">
+          <svg
+            viewBox="0 0 1200 104"
+            preserveAspectRatio="xMidYMid meet"
+            className="ca-footer-wordmark-svg"
+          >
+            <defs>
+              <linearGradient id="caFooterWordGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#F8FAFC" stopOpacity="0.34" />
+                <stop offset="56%" stopColor="#7DD3FC" stopOpacity="0.16" />
+                <stop offset="100%" stopColor="#04070F" stopOpacity="0.03" />
+              </linearGradient>
+            </defs>
+            <text
+              x="600"
+              y="88"
+              textAnchor="middle"
+              textLength="1160"
+              lengthAdjust="spacingAndGlyphs"
+              fill="url(#caFooterWordGrad)"
+              style={{
+                fontFamily: 'var(--font-display)',
+                fontWeight: 800,
+                fontSize: '96px',
+                letterSpacing: '-2px',
+              }}
+            >
+              C.A PRODUCCIONES
+            </text>
+          </svg>
         </div>
 
         <FooterBottomBar

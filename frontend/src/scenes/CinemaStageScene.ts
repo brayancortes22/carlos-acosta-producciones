@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { PointerCoords } from '../hooks/usePointerParallax';
 import type { ScrollStateRef } from '../hooks/useScrollStage';
 import { DroneGuideRig } from './DroneGuideRig';
@@ -9,7 +10,8 @@ export class CinemaStageScene {
   private readonly scene = new THREE.Scene();
   private readonly camera: THREE.PerspectiveCamera;
   private readonly lens = new LensAssembly();
-  private readonly drone = new DroneGuideRig();
+  private readonly drone: DroneGuideRig;
+  private readonly envMap: THREE.Texture;
   private readonly bokehPoints: THREE.Points;
   private readonly startTime = performance.now();
 
@@ -57,7 +59,16 @@ export class CinemaStageScene {
       stencil: false,
       powerPreference: 'high-performance',
     });
-    this.renderer.toneMapping = THREE.NoToneMapping;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.15;
+
+    const pmrem = new THREE.PMREMGenerator(this.renderer);
+    this.envMap = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    this.scene.environment = this.envMap;
+    this.scene.environmentIntensity = 1.25;
+    pmrem.dispose();
+
+    this.drone = new DroneGuideRig(() => this.wake());
 
     this.camera = new THREE.PerspectiveCamera(42, 1, 0.1, 45);
     this.camera.position.set(0, 0.05, 6.2);
@@ -266,6 +277,8 @@ export class CinemaStageScene {
     this.stopLoop();
     this.reducedMotionMql.removeEventListener('change', this.handleReducedMotionChange);
     this.renderer.domElement.removeEventListener('webglcontextlost', this.handleContextLost);
+    this.drone.dispose();
+    this.envMap.dispose();
 
     this.scene.traverse((obj) => {
       if (obj instanceof THREE.Mesh || obj instanceof THREE.Points) {

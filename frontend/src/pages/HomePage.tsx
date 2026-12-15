@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { DroneServicesGuide } from '../components/DroneServicesGuide';
 import { HeroLensSection } from '../components/HeroLensSection';
 import { StudioEquipmentShowcase } from '../components/home/StudioEquipmentShowcase';
-import { StudioMarqueeBanner } from '../components/home/StudioMarqueeBanner';
 import type { PortfolioItem, ServiceItem, SiteSettings } from '../types/studio';
 
 interface HomePageProps {
@@ -24,8 +23,6 @@ export function HomePage({
   return (
     <div className="relative">
       <HeroLensSection settings={settings} />
-
-      <StudioMarqueeBanner />
 
       <DroneServicesGuide
         services={services}

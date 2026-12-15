@@ -52,7 +52,6 @@ const STAGE_THEMES: Record<
 
 export const DroneStationStage = memo(function DroneStationStage({
   category,
-  index,
   active,
 }: DroneStationStageProps) {
   const theme = STAGE_THEMES[category] ?? STAGE_THEMES.drone;
@@ -77,18 +76,11 @@ export const DroneStationStage = memo(function DroneStationStage({
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(56,189,248,0.16)_0%,rgba(10,18,34,0.68)_75%)]" />
 
       {/* Retícula visor cinematográfico y horizonte artificial */}
-      <div className="pointer-events-none absolute inset-5 rounded-2xl border border-sky-300/15">
-        <span className="absolute left-3 top-3 h-3 w-3 border-l-2 border-t-2 border-[#38BDF8]/65" />
-        <span className="absolute right-3 top-3 h-3 w-3 border-r-2 border-t-2 border-[#38BDF8]/65" />
-        <span className="absolute bottom-3 left-3 h-3 w-3 border-b-2 border-l-2 border-[#38BDF8]/65" />
-        <span className="absolute bottom-3 right-3 h-3 w-3 border-b-2 border-r-2 border-[#38BDF8]/65" />
-
-        {/* Línea sutil de horizonte donde posa el dron 3D */}
-        <div className="absolute inset-x-10 top-1/2 flex -translate-y-1/2 items-center justify-between opacity-35">
-          <span className="h-px w-16 bg-sky-300" />
-          <span className="h-5 w-5 rounded-full border border-dashed border-sky-300" />
-          <span className="h-px w-16 bg-sky-300" />
-        </div>
+      <div className="pointer-events-none absolute inset-5 rounded-2xl border border-white/10">
+        <span className="absolute left-3 top-3 h-3 w-3 border-l border-t border-[#38BDF8]/55" />
+        <span className="absolute right-3 top-3 h-3 w-3 border-r border-t border-[#38BDF8]/55" />
+        <span className="absolute bottom-3 left-3 h-3 w-3 border-b border-l border-[#38BDF8]/55" />
+        <span className="absolute bottom-3 right-3 h-3 w-3 border-b border-r border-[#38BDF8]/55" />
       </div>
 
       {/* Utilería contextual de estudio en esquinas sin obstruir el centro del vuelo 3D */}
@@ -99,7 +91,7 @@ export const DroneStationStage = memo(function DroneStationStage({
           width={240}
           height={180}
           decoding="async"
-          className="absolute bottom-6 left-7 w-36 -rotate-6 object-contain opacity-80"
+          className="absolute bottom-6 left-7 w-36 -rotate-6 object-contain opacity-80 drop-shadow-[0_20px_28px_rgba(2,5,14,0.85)]"
         />
       )}
       {theme.secondaryProp && (
@@ -109,7 +101,7 @@ export const DroneStationStage = memo(function DroneStationStage({
           width={200}
           height={160}
           decoding="async"
-          className="absolute right-7 top-12 w-28 rotate-6 object-contain opacity-75"
+          className="absolute right-7 top-10 w-28 rotate-6 object-contain opacity-75 drop-shadow-[0_18px_26px_rgba(2,5,14,0.85)]"
         />
       )}
 
@@ -127,21 +119,15 @@ export const DroneStationStage = memo(function DroneStationStage({
         </div>
       )}
 
-      {/* Telemetría HUD inferior y superior */}
+      {/* Meta técnica sutil sin etiquetas repetitivas */}
       <div className="absolute inset-x-8 top-6 flex items-center justify-between">
-        <span className="font-tech text-[10px] uppercase tracking-[0.2em] text-[#7DD3FC]">
+        <span className="font-tech text-[10px] uppercase tracking-[0.18em] text-[#7DD3FC]/85">
           {theme.telemetry}
-        </span>
-        <span className="font-tech rounded-full border border-sky-400/30 bg-[#0A1428]/80 px-2.5 py-0.5 text-[10px] text-slate-200">
-          CAM 0{index + 1}
         </span>
       </div>
 
       <div className="absolute inset-x-8 bottom-6 flex items-center justify-between">
-        <span className="font-tech text-[11px] text-slate-300">{theme.spec}</span>
-        <span className="font-tech text-[10px] uppercase tracking-widest text-amber-300">
-          ZONA DE VUELO 3D
-        </span>
+        <span className="font-tech text-[11px] text-slate-300/90">{theme.spec}</span>
       </div>
     </div>
   );

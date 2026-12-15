@@ -76,19 +76,11 @@ export function DroneServicesGuide({
       </div>
 
       {/* Cabina Radar Sticky Móvil: z-[8] con fondo opaco tapa tarjetas z-[6] al deslizar mientras el Dron 3D (z-10) vuela delante */}
-      <div className="pointer-events-none sticky top-[68px] z-[8] mb-8 flex h-[126px] flex-col justify-end rounded-2xl border border-sky-400/35 bg-[#091326] px-4 pb-3 shadow-[0_12px_32px_rgba(4,10,24,0.75)] lg:hidden">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-6 top-2 flex items-center justify-between text-[9px] font-tech tracking-[0.2em] text-sky-300/70"
-        >
-          <span>RADAR EN VUELO · DRON 3D ACTIVO</span>
-          <span>FPV TRACK</span>
-        </div>
+      <div className="pointer-events-none sticky top-[68px] z-[8] mb-8 flex h-[126px] flex-col justify-end rounded-2xl border border-white/15 bg-[#091326]/95 px-4 pb-3 shadow-[0_12px_32px_rgba(4,10,24,0.75)] lg:hidden">
         {currentService && (
           <div className="font-tech flex items-center gap-2 text-[11px] text-[#7DD3FC]">
-            <span className="inline-block h-2 w-2 shrink-0 animate-pulse rounded-full bg-[#38BDF8]" />
+            <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#38BDF8]" />
             <span className="truncate">
-              ESTACIÓN 0{activeStep + 1}/0{services.length}:{' '}
               <strong className="text-white">{currentService.name}</strong>
             </span>
           </div>
