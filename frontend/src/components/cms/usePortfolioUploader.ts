@@ -12,13 +12,14 @@ export function usePortfolioUploader(onRefresh: () => Promise<void>) {
   const [projectGroup, setProjectGroup] = useState('');
   const [marketingSummary, setMarketingSummary] = useState('');
   const [featured, setFeatured] = useState(true);
+  const [published, setPublished] = useState(true);
   const [file, setFile] = useState<File | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
+  const [uploadPhase, setUploadPhase] = useState<'upload' | 'processing' | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const handleUpload = async (event: React.FormEvent) => {
-    event.preventDefault();
+  const runUpload = async () => {
     if (!file) {
       setErrorMessage('Arrastra o selecciona primero una foto o un video para subir.');
       return;
@@ -27,6 +28,7 @@ export function usePortfolioUploader(onRefresh: () => Promise<void>) {
     setErrorMessage(null);
     setStatusMessage(null);
     setProgress(0);
+    setUploadPhase('upload');
 
     try {
       const fd = new FormData();
@@ -38,12 +40,17 @@ export function usePortfolioUploader(onRefresh: () => Promise<void>) {
       if (projectGroup.trim()) fd.append('projectGroup', projectGroup.trim());
       if (marketingSummary.trim()) fd.append('marketingSummary', marketingSummary.trim());
       fd.append('featured', String(featured));
-      fd.append('published', 'true');
+      fd.append('published', String(published));
       fd.append('media', file);
 
-      const { item } = await uploadPortfolioMedia(fd, (pct) => setProgress(pct));
+      const { item } = await uploadPortfolioMedia(fd, (pct, phase) => {
+        setProgress(pct);
+        setUploadPhase(phase);
+      });
       setStatusMessage(
-        `¡Publicado en Álbum! Comprimido ${formatBytesCompact(item.originalBytes)} ➔ ${formatBytesCompact(item.optimizedBytes)}.`,
+        published
+          ? `Publicado en catálogo (${formatBytesCompact(item.originalBytes)} ➔ ${formatBytesCompact(item.optimizedBytes)}).`
+          : `Guardado como borrador oculto (${formatBytesCompact(item.optimizedBytes)}).`,
       );
       setTitle('');
       setCaption('');
@@ -53,22 +60,41 @@ export function usePortfolioUploader(onRefresh: () => Promise<void>) {
       setErrorMessage(err instanceof Error ? err.message : 'Fallo al subir el archivo.');
     } finally {
       setProgress(null);
+      setUploadPhase(null);
     }
   };
 
+  const handleUpload = async (event: React.FormEvent) => {
+    event.preventDefault();
+    await runUpload();
+  };
+
   return {
-    title, setTitle,
-    caption, setCaption,
-    category, setCategory,
-    clientName, setClientName,
-    packageBundle, setPackageBundle,
-    projectGroup, setProjectGroup,
-    marketingSummary, setMarketingSummary,
-    featured, setFeatured,
-    file, setFile,
+    title,
+    setTitle,
+    caption,
+    setCaption,
+    category,
+    setCategory,
+    clientName,
+    setClientName,
+    packageBundle,
+    setPackageBundle,
+    projectGroup,
+    setProjectGroup,
+    marketingSummary,
+    setMarketingSummary,
+    featured,
+    setFeatured,
+    published,
+    setPublished,
+    file,
+    setFile,
     progress,
+    uploadPhase,
     statusMessage,
     errorMessage,
     handleUpload,
+    retryUpload: runUpload,
   };
 }

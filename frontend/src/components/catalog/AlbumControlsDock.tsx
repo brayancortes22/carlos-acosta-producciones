@@ -36,8 +36,8 @@ export function AlbumControlsDock({
     <div className="mt-4 space-y-3 px-1 sm:mt-5">
       {chapters.length > 1 && (
         <div
-          aria-label="Seleccionar nivel o paquete del álbum"
-          className="flex flex-wrap items-center justify-center gap-1.5"
+          aria-label="Seleccionar proyecto o capítulo del álbum"
+          className="flex flex-wrap items-center justify-center gap-2"
         >
           {chapters.map((chapter, idx) => {
             const isVisibleOnSpread = idx >= activeStartIdx && idx <= activeEndIdx;
@@ -46,16 +46,16 @@ export function AlbumControlsDock({
                 key={chapter.key}
                 type="button"
                 onClick={() => onJumpToChapter(idx)}
-                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 font-tech text-[10px] uppercase tracking-wider transition ${
+                className={`inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-medium transition ${
                   isVisibleOnSpread
-                    ? 'border-[#38BDF8] bg-[#38BDF8]/15 text-[#7DD3FC] shadow-[0_0_12px_rgba(56,189,248,0.2)]'
-                    : 'border-white/10 bg-[#0A1222]/80 text-slate-400 hover:border-white/30 hover:text-slate-200'
+                    ? 'border-[#E09F4B] bg-[#E09F4B]/18 text-[#F4EFE6]'
+                    : 'border-white/15 bg-[#0B121B]/85 text-[#C6D0DF] hover:border-white/35 hover:text-[#F4EFE6]'
                 }`}
               >
-                <span className="font-bold text-[#FBBF24]">
+                <span className="tabular-nums font-bold text-[#E09F4B]">
                   {String(chapter.chapterNumber).padStart(2, '0')}
                 </span>
-                <span className="max-w-[125px] truncate">{chapter.label}</span>
+                <span>{chapter.label}</span>
               </button>
             );
           })}
@@ -69,31 +69,29 @@ export function AlbumControlsDock({
             onClick={onPrev}
             disabled={!canGoPrev}
             aria-label="Página anterior del álbum"
-            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-[#0A1222] text-white transition hover:border-[#38BDF8] disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/18 bg-[#0B121B] text-[#F4EFE6] transition hover:border-[#E09F4B] disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <ChevronLeft className="h-4 w-4" />
+            <ChevronLeft className="h-5 w-5" />
           </button>
           <button
             type="button"
             onClick={onNext}
             disabled={!canGoNext}
             aria-label="Siguiente página del álbum"
-            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-[#0A1222] text-white transition hover:border-[#38BDF8] disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/18 bg-[#0B121B] text-[#F4EFE6] transition hover:border-[#E09F4B] disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <ChevronRight className="h-4 w-4" />
+            <ChevronRight className="h-5 w-5" />
           </button>
         </div>
 
         <div className="min-w-[180px] max-w-md flex-1 text-center">
-          <p className="font-tech text-[10px] uppercase tracking-[0.16em] text-slate-300 sm:text-[11px]">
-            {pageIndicator} //{' '}
-            {isFullscreen
-              ? 'DESLIZA EN TRACKPAD O ARRASTRA LA ESQUINA'
-              : 'DESLIZA O ARRASTRA PARA HOJEAR'}
+          <p className="tabular-nums text-xs font-medium text-[#C6D0DF]">
+            {pageIndicator} ·{' '}
+            {isFullscreen ? 'Usa flechas o desliza las hojas' : 'Desliza o arrastra para hojear'}
           </p>
-          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/12">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-[#38BDF8] to-[#FBBF24] transition-all duration-500"
+              className="h-full rounded-full bg-gradient-to-r from-[#6FAED4] to-[#E09F4B] transition-all duration-500"
               style={{ width: `${Math.min(100, progressPercent)}%` }}
             />
           </div>
@@ -104,25 +102,25 @@ export function AlbumControlsDock({
             <button
               type="button"
               onClick={onSwitchToGrid}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-[#0A1222] px-3.5 py-2 font-tech text-[11px] uppercase tracking-wider text-slate-200 transition hover:border-[#38BDF8] hover:text-white"
+              className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border border-white/18 bg-[#0B121B] px-4 py-2 text-xs font-semibold text-[#C6D0DF] transition hover:border-[#6FAED4] hover:text-[#F4EFE6]"
             >
-              <LayoutGrid className="h-3.5 w-3.5 text-[#38BDF8]" />
+              <LayoutGrid className="h-4 w-4 text-[#6FAED4]" />
               Tarjetas
             </button>
           )}
           <button
             type="button"
             onClick={onToggleFullscreen}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#38BDF8]/40 bg-[#0A1222] px-4 py-2 font-tech text-[11px] font-semibold uppercase tracking-wider text-[#38BDF8] transition hover:bg-[#38BDF8] hover:text-[#04060A]"
+            className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-[#E09F4B]/55 bg-[#0B121B] px-4 py-2 text-xs font-semibold text-[#E09F4B] transition hover:bg-[#E09F4B] hover:text-[#0B121B]"
           >
             {isFullscreen ? (
               <>
-                <Minimize2 className="h-3.5 w-3.5" />
+                <Minimize2 className="h-4 w-4" />
                 Reducir vista
               </>
             ) : (
               <>
-                <Maximize2 className="h-3.5 w-3.5" />
+                <Maximize2 className="h-4 w-4" />
                 Ver álbum completo
               </>
             )}

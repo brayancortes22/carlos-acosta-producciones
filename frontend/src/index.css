@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 @import './tokens/theme.css';
 @import './styles/founder-dive.css';
+@import './styles/founder-story.css';
 @import './styles/footer-cinema.css';
+@import './styles/footer-drone-portal.css';
 @import './styles/album-book.css';
+@import './styles/album-animations.css';

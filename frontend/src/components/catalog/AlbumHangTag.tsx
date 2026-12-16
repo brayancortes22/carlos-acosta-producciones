@@ -17,37 +17,41 @@ export function AlbumHangTag({ matchingService, onInspect }: AlbumHangTagProps) 
   const serviceSlug = matchingService?.slug || 'filmacion-drones';
 
   return (
-    <div className="ca-hang-tag relative flex flex-col items-center">
-      <span aria-hidden="true" className="h-3.5 w-[1.5px] bg-[#64533c]" />
-      <div className="relative w-[158px] rounded-md border border-[#b49f7b] bg-[#fbf7ec] px-3 pb-2.5 pt-3.5 text-center shadow-[0_10px_22px_rgba(15,18,28,0.22)]">
+    <div className="ca-hang-tag relative flex shrink-0 flex-col items-stretch sm:items-center">
+      <span aria-hidden="true" className="hidden h-3 w-[1.5px] bg-[#64533c] sm:block" />
+      <div className="relative flex w-full flex-col gap-2 rounded-xl border border-[#b49f7b] bg-[#fbf7ec] p-3 text-left shadow-[0_8px_20px_rgba(11,18,27,0.16)] sm:w-[172px] sm:pt-3.5 sm:text-center">
         <span
           aria-hidden="true"
-          className="absolute left-1/2 top-1.5 h-2 w-2 -translate-x-1/2 rounded-full border border-[#8e7449] bg-[#0a1222]"
+          className="absolute left-1/2 top-1.5 hidden h-2 w-2 -translate-x-1/2 rounded-full border border-[#8e7449] bg-[#0B121B] sm:block"
         />
 
-        <p className="font-tech text-[10px] font-bold uppercase tracking-wider text-[#64533c]">
-          {showPrice ? 'TARIFA DESDE' : 'SERVICIO A MEDIDA'}
-        </p>
-        <p className="font-display mt-0.5 text-sm font-extrabold text-[#101726]">
-          {priceDisplay}
-        </p>
+        <div className="flex items-baseline justify-between gap-2 sm:block">
+          <p className="text-[11px] font-semibold text-[#5E4F38]">
+            {showPrice ? 'Tarifa base desde' : 'Producción a medida'}
+          </p>
+          <p className="font-display tabular-nums text-sm font-extrabold text-[#101726]">
+            {priceDisplay}
+          </p>
+        </div>
 
-        <Link
-          to={`/agendar?service=${encodeURIComponent(serviceSlug)}`}
-          className="mt-2 inline-flex w-full items-center justify-center gap-1 rounded bg-[#0a1222] px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#F8FAFC] transition hover:bg-[#173663]"
-        >
-          <Calendar className="h-3 w-3 text-[#38BDF8]" />
-          Agendar / Cotizar
-        </Link>
+        <div className="flex gap-2 sm:flex-col">
+          <Link
+            to={`/agendar?service=${encodeURIComponent(serviceSlug)}`}
+            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#0B121B] px-3 py-2 text-xs font-semibold text-[#F4EFE6] transition hover:bg-[#19283B]"
+          >
+            <Calendar className="h-3.5 w-3.5 text-[#E09F4B]" />
+            Cotizar
+          </Link>
 
-        <button
-          type="button"
-          onClick={onInspect}
-          className="mt-1.5 inline-flex w-full cursor-pointer items-center justify-center gap-1 text-[10px] font-semibold text-[#294c6b] underline-offset-2 transition hover:text-[#0a1222] hover:underline"
-        >
-          <Eye className="h-3 w-3" />
-          Ampliar pieza
-        </button>
+          <button
+            type="button"
+            onClick={onInspect}
+            className="inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg border border-[#b9ab90] bg-white/70 px-3 py-2 text-xs font-semibold text-[#1B344D] transition hover:bg-white"
+          >
+            <Eye className="h-3.5 w-3.5" />
+            Ampliar
+          </button>
+        </div>
       </div>
     </div>
   );

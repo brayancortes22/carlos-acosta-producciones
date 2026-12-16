@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Expand, Film, Image as ImageIcon, Play } from 'lucide-react';
 import { CATEGORY_LABELS, type PortfolioItem, type ServiceCategory } from '../types/studio';
 import { assetUrl } from '../utils/assetUrl';
-import { formatBytesCompact } from '../utils/format';
 import { PortfolioLightbox } from './catalog/PortfolioLightbox';
 
 interface PortfolioGalleryProps {
@@ -44,16 +43,16 @@ export function PortfolioGallery({
   return (
     <section
       id="portafolio"
-      className={hideHeader ? 'relative z-20' : 'relative z-20 mx-auto max-w-7xl px-6 py-20'}
+      className={hideHeader ? 'relative z-20' : 'relative z-20 mx-auto max-w-7xl px-6 py-16'}
     >
       {!hideHeader && (
-        <div className="mb-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div className="mb-8 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="font-tech text-xs uppercase tracking-[0.22em] text-[#38BDF8]">
-              Archivo Optimizado · WebP &amp; MP4 FastStart
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#E09F4B]">
+              Archivo del Estudio
             </p>
-            <h2 className="font-display mt-3 text-3xl font-bold tracking-tight text-white sm:text-5xl">
-              Portafolio del Estudio
+            <h2 className="font-display mt-2 text-3xl font-bold tracking-tight text-[#F4EFE6] sm:text-4xl">
+              Portafolio de Producciones
             </h2>
           </div>
 
@@ -67,10 +66,10 @@ export function PortfolioGallery({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setSelectedCategory(category)}
-                  className={`rounded-full px-4 py-2 text-xs font-medium transition ${
+                  className={`min-h-[44px] cursor-pointer rounded-full px-4 py-2 text-xs font-medium transition ${
                     active
-                      ? 'bg-[#38BDF8] text-[#04060A]'
-                      : 'border border-white/15 bg-white/[0.03] text-slate-300 hover:border-[#38BDF8]/50'
+                      ? 'bg-[#6FAED4] font-semibold text-[#0B121B]'
+                      : 'border border-white/15 bg-white/[0.04] text-[#C6D0DF] hover:border-[#6FAED4]/55'
                   }`}
                 >
                   {CATEGORY_LABELS[category]}
@@ -82,10 +81,9 @@ export function PortfolioGallery({
       )}
 
       {visibleItems.length === 0 ? (
-        <div className="curatorial-card rounded-2xl p-12 text-center">
-          <p className="text-base text-slate-300">
-            No encontramos piezas con ese filtro. Prueba otra categoría o sube nuevo contenido desde
-            el CMS.
+        <div className="curatorial-card rounded-2xl p-10 text-center">
+          <p className="text-base text-[#C6D0DF]">
+            No encontramos piezas con ese filtro. Prueba con otra categoría o búsqueda.
           </p>
         </div>
       ) : (
@@ -93,7 +91,7 @@ export function PortfolioGallery({
           {visibleItems.map((item) => {
             const previewSrc =
               item.mediaType === 'video'
-                ? item.posterUrl || assetUrl('/assets/aerial-night-plate.webp')
+                ? item.posterUrl || assetUrl('/assets/aerial-night-mobile.webp')
                 : item.fileUrl;
 
             return (
@@ -101,34 +99,30 @@ export function PortfolioGallery({
                 key={item.id}
                 type="button"
                 onClick={() => handleOpen(item)}
-                className="curatorial-card group overflow-hidden rounded-2xl text-left"
+                className="curatorial-card group min-h-[44px] cursor-pointer overflow-hidden rounded-2xl text-left"
               >
-                <div className="relative aspect-video w-full overflow-hidden bg-[#060910]">
+                <div className="relative aspect-video w-full overflow-hidden bg-[#0B121B]">
                   <img
                     src={previewSrc}
                     alt={item.title}
                     width={1344}
                     height={768}
+                    loading="lazy"
                     decoding="async"
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#04060A]/90 via-transparent to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0B121B]/85 via-transparent to-transparent" />
 
-                  <div className="absolute left-3 top-3 flex items-center gap-2">
-                    <span className="font-tech inline-flex items-center gap-1.5 rounded-full bg-[#04060A]/80 px-3 py-1 text-[11px] uppercase text-[#38BDF8] backdrop-blur-md">
-                      {item.mediaType === 'video' ? (
-                        <Film className="h-3 w-3" />
-                      ) : (
-                        <ImageIcon className="h-3 w-3" />
-                      )}
-                      {item.mediaType === 'video' ? 'MP4 H.264' : 'WEBP'}
-                    </span>
-                    <span className="font-tech rounded-full bg-[#04060A]/80 px-2.5 py-1 text-[11px] text-slate-300 backdrop-blur-md">
-                      {formatBytesCompact(item.optimizedBytes)}
-                    </span>
-                  </div>
+                  <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-[#0B121B]/85 px-3 py-1 text-xs font-medium text-[#F4EFE6] backdrop-blur-md">
+                    {item.mediaType === 'video' ? (
+                      <Film className="h-3.5 w-3.5 text-[#E09F4B]" />
+                    ) : (
+                      <ImageIcon className="h-3.5 w-3.5 text-[#6FAED4]" />
+                    )}
+                    {item.mediaType === 'video' ? 'Video 4K' : 'Fotografía'}
+                  </span>
 
-                  <span className="absolute bottom-3 right-3 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-[#04060A]/80 text-white backdrop-blur-md transition group-hover:border-[#38BDF8] group-hover:bg-[#38BDF8] group-hover:text-[#04060A]">
+                  <span className="absolute bottom-3 right-3 inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-[#0B121B]/85 text-[#F4EFE6] backdrop-blur-md transition group-hover:border-[#E09F4B] group-hover:bg-[#E09F4B] group-hover:text-[#0B121B]">
                     {item.mediaType === 'video' ? (
                       <Play className="h-4 w-4 fill-current" />
                     ) : (
@@ -139,23 +133,23 @@ export function PortfolioGallery({
 
                 <div className="p-5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-tech text-[11px] uppercase tracking-wider text-[#38BDF8]">
+                    <span className="text-xs font-semibold text-[#6FAED4]">
                       {CATEGORY_LABELS[item.category]}
                     </span>
                     {item.clientName && (
-                      <span className="max-w-[160px] truncate rounded-full border border-[#FBBF24]/30 bg-[#FBBF24]/10 px-2.5 py-0.5 font-tech text-[10px] text-[#FBBF24]">
+                      <span className="rounded-full border border-[#E09F4B]/35 bg-[#E09F4B]/10 px-2.5 py-0.5 text-xs font-medium text-[#E09F4B]">
                         {item.clientName}
                       </span>
                     )}
                   </div>
-                  <h3 className="font-display mt-1.5 text-lg font-bold text-white">{item.title}</h3>
+                  <h3 className="font-display mt-1.5 text-lg font-bold text-[#F4EFE6]">
+                    {item.title}
+                  </h3>
                   {item.packageBundle && (
-                    <p className="mt-1 truncate font-tech text-[11px] text-sky-200/80">
-                      {item.packageBundle}
-                    </p>
+                    <p className="mt-1 text-xs font-medium text-[#C6D0DF]">{item.packageBundle}</p>
                   )}
                   {item.caption && (
-                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-300">
+                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#9AA9BD]">
                       {item.caption}
                     </p>
                   )}

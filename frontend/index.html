@@ -2,21 +2,68 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="robots" content="index, follow" />
     <meta
       name="description"
-      content="Carlos Acosta Producciones: fotografía profesional, filmación con drones FPV y cinema, producción publicitaria, cobertura de eventos y marketing digital en Colombia."
+      content="Carlos Acosta Producciones: fotografía profesional, filmación con drones 4K, producción comercial, cobertura de eventos y marketing digital en Colombia."
     />
-    <meta name="theme-color" content="#0A1222" />
-    <title>Carlos Acosta Producciones | Filmación Drone, Fotografía y Marketing Digital</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <meta name="theme-color" content="#0B121B" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_CO" />
+    <meta property="og:url" content="https://carlos-acosta-api-production.up.railway.app/" />
+    <meta property="og:title" content="Carlos Acosta Producciones | Drones 4K, Fotografía y Cine Comercial" />
+    <meta
+      property="og:description"
+      content="Productora audiovisual en Colombia especializada en cinematografía aérea 4K, fotografía profesional, eventos y campañas digitales."
+    />
+    <meta
+      property="og:image"
+      content="https://carlos-acosta-api-production.up.railway.app/assets/aerial-night-plate.webp"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://carlos-acosta-api-production.up.railway.app/" />
     <link
-      href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat+Brush&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Syne:wght@600;700;800&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      as="image"
+      href="/assets/aerial-night-mobile.webp"
+      media="(max-width: 767px)"
+      fetchpriority="high"
     />
+    <link
+      rel="preload"
+      as="image"
+      href="/assets/aerial-night-plate.webp"
+      media="(min-width: 768px)"
+      fetchpriority="high"
+    />
+    <title>Carlos Acosta Producciones | Drones 4K, Fotografía y Cine Comercial</title>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ProfessionalService",
+        "name": "Carlos Acosta Producciones",
+        "alternateName": "C.A Producciones",
+        "description": "Producción audiovisual profesional en Colombia: filmaciones con drones 4K, fotografía comercial, eventos y marketing digital.",
+        "url": "https://carlos-acosta-api-production.up.railway.app/",
+        "telephone": "+57 319 231 63 21",
+        "email": "acostamedinacarloseduardo@gmail.com",
+        "areaServed": {
+          "@type": "Country",
+          "name": "Colombia"
+        },
+        "serviceType": [
+          "Tomas y Filmaciones con Drones 4K",
+          "Fotografía Profesional y Editorial",
+          "Filmaciones Comerciales y Publicidad",
+          "Cobertura Audiovisual de Eventos",
+          "Estrategia y Marketing Digital"
+        ],
+        "priceRange": "$$"
+      }
+    </script>
   </head>
-  <body class="bg-[#0A1222] text-[#F8FAFC] antialiased selection:bg-[#38BDF8]/30 selection:text-white">
+  <body class="bg-[#0B121B] text-[#F4EFE6] antialiased selection:bg-[#E09F4B]/30 selection:text-white">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

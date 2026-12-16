@@ -28,6 +28,7 @@ export interface AppConfig {
   adminInitialPassword: string;
   ffmpegPath: string;
   maxUploadBytes: number;
+  volumeQuotaMb: number;
   dataDir: string;
   uploadsDir: string;
   frontendDistDir: string;
@@ -67,7 +68,9 @@ export function loadConfig(overrides: Partial<AppConfig> = {}): AppConfig {
   const nodeEnv = overrides.nodeEnv ?? process.env.NODE_ENV ?? 'development';
   const rawOrigins = process.env.CORS_ORIGIN ?? 'http://localhost:5173';
   const corsOrigins = overrides.corsOrigins ?? buildCorsOrigins(rawOrigins);
-  const maxUploadMb = Number(process.env.MAX_UPLOAD_MB ?? 350);
+  const rawMaxUpload = process.env.MAX_UPLOAD_MB;
+  const maxUploadMb = Number(rawMaxUpload ?? 120);
+  const volumeQuotaMb = Math.max(100, Number(process.env.STORAGE_QUOTA_MB ?? 500));
   const cookieSecure = overrides.cookieSecure ?? nodeEnv === 'production';
 
   return {
@@ -88,6 +91,7 @@ export function loadConfig(overrides: Partial<AppConfig> = {}): AppConfig {
       'CarlosAcosta2026!',
     ffmpegPath: overrides.ffmpegPath ?? process.env.FFMPEG_PATH ?? 'ffmpeg',
     maxUploadBytes: overrides.maxUploadBytes ?? Math.max(10, maxUploadMb) * 1024 * 1024,
+    volumeQuotaMb: overrides.volumeQuotaMb ?? volumeQuotaMb,
     dataDir: overrides.dataDir ?? resolveStorageDir(process.env.DATA_DIR, './data'),
     uploadsDir: overrides.uploadsDir ?? resolveStorageDir(process.env.UPLOADS_DIR, './uploads'),
     frontendDistDir:

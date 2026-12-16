@@ -1,113 +1,123 @@
-import { Calendar, MapPin, MessageCircle } from 'lucide-react';
-import { updateAppointmentStatus } from '../../api/client';
-import {
-  TIME_SLOT_LABELS,
-  type AppointmentItem,
-  type AppointmentStatus,
+import { useState } from 'react';
+import { Calendar, List } from 'lucide-react';
+import { updateAppointmentDetails, updateAppointmentStatus } from '../../api/client';
+import type {
+  AppointmentItem,
+  AppointmentStatus,
+  TimeSlot,
 } from '../../types/studio';
-import { buildWhatsAppUrl } from '../../utils/format';
+import { AppointmentCardRow } from './AppointmentCardRow';
+import { AppointmentsCalendarView } from './AppointmentsCalendarView';
 
 interface AppointmentsManagerProps {
   appointments: AppointmentItem[];
   onRefresh: () => Promise<void>;
 }
 
-const STATUSES: AppointmentStatus[] = ['pendiente', 'confirmada', 'completada', 'cancelada'];
-
 export function AppointmentsManager({
   appointments,
   onRefresh,
 }: AppointmentsManagerProps) {
+  const [viewMode, setViewMode] = useState<'list' | 'calendar'>('list');
+  const [dateFilter, setDateFilter] = useState('');
+  const [feedback, setFeedback] = useState<string | null>(null);
+
+  const visibleAppointments = dateFilter
+    ? appointments.filter((a) => a.eventDate === dateFilter)
+    : appointments;
+
   const handleStatusChange = async (id: number, status: AppointmentStatus) => {
+    setFeedback(null);
     await updateAppointmentStatus(id, status);
     await onRefresh();
   };
 
-  if (appointments.length === 0) {
-    return (
-      <div className="curatorial-card rounded-2xl p-10 text-center text-sm text-slate-400">
-        Aún no hay citas agendadas desde el formulario web.
-      </div>
-    );
-  }
+  const handleReschedule = async (
+    id: number,
+    eventDate: string,
+    timeSlot: TimeSlot,
+  ) => {
+    setFeedback(null);
+    try {
+      await updateAppointmentDetails(id, { eventDate, timeSlot });
+      await onRefresh();
+    } catch (err) {
+      setFeedback(
+        err instanceof Error ? err.message : 'No se pudo reprogramar el horario.',
+      );
+      throw err;
+    }
+  };
 
   return (
     <div className="space-y-4">
-      {appointments.map((apt) => {
-        const waHref = buildWhatsAppUrl(
-          apt.clientPhone,
-          `Hola ${apt.clientName}, te escribe Carlos Acosta Producciones respecto a tu reserva (#${apt.id}) del ${apt.eventDate}.`,
-        );
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setViewMode('list')}
+          className={`inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition ${
+            viewMode === 'list'
+              ? 'bg-[#E09F4B] text-[#0B121B]'
+              : 'border border-white/15 bg-white/[0.04] text-[#C6D0DF]'
+          }`}
+        >
+          <List className="h-4 w-4" /> Lista ({appointments.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setViewMode('calendar')}
+          className={`inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition ${
+            viewMode === 'calendar'
+              ? 'bg-[#E09F4B] text-[#0B121B]'
+              : 'border border-white/15 bg-white/[0.04] text-[#C6D0DF]'
+          }`}
+        >
+          <Calendar className="h-4 w-4" /> Calendario mensual
+        </button>
+        {dateFilter && (
+          <button
+            type="button"
+            onClick={() => setDateFilter('')}
+            className="min-h-[44px] cursor-pointer rounded-full border border-[#6FAED4]/45 px-3.5 py-2 text-xs text-[#6FAED4]"
+          >
+            Ver todas ({dateFilter}) ×
+          </button>
+        )}
+      </div>
 
-        return (
-          <div key={apt.id} className="curatorial-card rounded-2xl p-5">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-              <div>
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <span className="font-tech rounded-full bg-[#38BDF8]/15 px-2.5 py-0.5 text-xs text-[#38BDF8]">
-                    #{apt.id}
-                  </span>
-                  <h3 className="font-display text-base font-bold text-white">
-                    {apt.clientName}
-                  </h3>
-                  {apt.companyName && (
-                    <span className="text-xs text-slate-400">({apt.companyName})</span>
-                  )}
-                </div>
+      {feedback && (
+        <p
+          role="alert"
+          className="rounded-xl border border-rose-500/40 bg-rose-950/35 px-4 py-3 text-xs text-rose-200"
+        >
+          {feedback}
+        </p>
+      )}
 
-                <div className="mt-2 flex flex-wrap gap-4 text-xs text-slate-300">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Calendar className="h-3.5 w-3.5 text-[#38BDF8]" />
-                    {apt.eventDate} · {TIME_SLOT_LABELS[apt.timeSlot]}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <MapPin className="h-3.5 w-3.5 text-[#38BDF8]" />
-                    {apt.locationCity}
-                  </span>
-                </div>
+      {viewMode === 'calendar' && (
+        <AppointmentsCalendarView
+          appointments={appointments}
+          onSelectDayDate={(iso) => {
+            setDateFilter(iso);
+            setViewMode('list');
+          }}
+        />
+      )}
 
-                <p className="mt-2 text-xs text-slate-400">
-                  Servicio: <strong className="text-slate-200">{apt.serviceSlug}</strong> · Tel:{' '}
-                  {apt.clientPhone} · Email: {apt.clientEmail}
-                </p>
-
-                {apt.notes && (
-                  <p className="mt-2 rounded-lg bg-white/[0.03] px-3 py-2 text-xs text-slate-300">
-                    “{apt.notes}”
-                  </p>
-                )}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2.5">
-                <select
-                  aria-label={`Estado cita ${apt.id}`}
-                  value={apt.status}
-                  onChange={(e) =>
-                    handleStatusChange(apt.id, e.target.value as AppointmentStatus)
-                  }
-                  className="rounded-xl border border-white/15 bg-[#04060A]/90 px-3 py-2 text-xs text-white"
-                >
-                  {STATUSES.map((st) => (
-                    <option key={st} value={st}>
-                      {st.toUpperCase()}
-                    </option>
-                  ))}
-                </select>
-
-                <a
-                  href={waHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-3 py-2 text-xs font-medium text-[#38BDF8] hover:bg-[#38BDF8] hover:text-[#04060A]"
-                >
-                  <MessageCircle className="h-3.5 w-3.5" />
-                  WhatsApp
-                </a>
-              </div>
-            </div>
-          </div>
-        );
-      })}
+      {visibleAppointments.length === 0 ? (
+        <div className="curatorial-card rounded-2xl p-10 text-center text-sm text-[#9AA9BD]">
+          No hay citas registradas para este filtro.
+        </div>
+      ) : (
+        visibleAppointments.map((apt) => (
+          <AppointmentCardRow
+            key={apt.id}
+            apt={apt}
+            onStatusChange={handleStatusChange}
+            onReschedule={handleReschedule}
+          />
+        ))
+      )}
     </div>
   );
 }

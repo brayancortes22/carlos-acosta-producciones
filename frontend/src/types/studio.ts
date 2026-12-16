@@ -49,6 +49,7 @@ export interface PortfolioItem {
   clientName?: string | null;
   packageBundle?: string | null;
   marketingSummary?: string | null;
+  deletedAt?: string | null;
   createdAt: string;
 }
 

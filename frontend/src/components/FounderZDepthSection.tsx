@@ -19,7 +19,7 @@ export function FounderZDepthSection({
   const [flashKey, setFlashKey] = useState(0);
   const [isSwappingOut, setIsSwappingOut] = useState(false);
 
-  const wordmarkRef = useRef<SVGSVGElement>(null);
+  const wordmarkRef = useRef<HTMLDivElement>(null);
   const timersRef = useRef<number[]>([]);
   const touchXRef = useRef<number | null>(null);
   const wheelLockRef = useRef<number>(0);
@@ -51,7 +51,7 @@ export function FounderZDepthSection({
       setCaseIndex(0);
       setFlashKey((prev) => prev + 1);
       setPhase('case');
-    }, 680);
+    }, 640);
   };
 
   const returnToHero = () => {
@@ -60,7 +60,7 @@ export function FounderZDepthSection({
     setPhase('exiting');
     schedule(() => {
       setPhase('hero');
-    }, 460);
+    }, 440);
   };
 
   const swapToIndex = (targetIdx: number) => {
@@ -71,7 +71,7 @@ export function FounderZDepthSection({
       setCaseIndex(targetIdx);
       setFlashKey((prev) => prev + 1);
       setIsSwappingOut(false);
-    }, 260);
+    }, 240);
   };
 
   const handlePrevCase = () => {
@@ -86,7 +86,7 @@ export function FounderZDepthSection({
     swapToIndex((caseIndex + 1) % cases.length);
   };
 
-  const handleWordmarkParallax = (event: React.MouseEvent<HTMLDivElement>) => {
+  const handleStageParallax = (event: React.MouseEvent<HTMLDivElement>) => {
     if (phase !== 'hero' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       return;
     }
@@ -94,7 +94,7 @@ export function FounderZDepthSection({
     const nx = (event.clientX - rect.left) / Math.max(rect.width, 1) - 0.5;
     const ny = (event.clientY - rect.top) / Math.max(rect.height, 1) - 0.5;
     if (wordmarkRef.current) {
-      wordmarkRef.current.style.transform = `translate3d(${(nx * -18).toFixed(1)}px, ${(ny * -10).toFixed(1)}px, 0)`;
+      wordmarkRef.current.style.transform = `translate3d(${(nx * -12).toFixed(1)}px, ${(ny * -8).toFixed(1)}px, 0)`;
     }
   };
 
@@ -134,7 +134,7 @@ export function FounderZDepthSection({
   const handleCaseWheel = (event: React.WheelEvent<HTMLDivElement>) => {
     if (phase !== 'case' || Math.abs(event.deltaY) < 24) return;
     const now = Date.now();
-    if (now - wheelLockRef.current < 560) return;
+    if (now - wheelLockRef.current < 540) return;
     if (event.deltaY > 0 && caseIndex < cases.length - 1) {
       wheelLockRef.current = now;
       handleNextCase();
@@ -153,14 +153,14 @@ export function FounderZDepthSection({
         tabIndex={0}
         onKeyDown={handleStageKeyDown}
         onWheel={handleCaseWheel}
-        onMouseMove={handleWordmarkParallax}
+        onMouseMove={handleStageParallax}
         onMouseLeave={() => {
           if (wordmarkRef.current) wordmarkRef.current.style.transform = 'translate3d(0px, 0px, 0)';
         }}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
         aria-label="Escenario interactivo de Carlos Acosta y sus producciones"
-        className={`ca-dive-stage relative overflow-hidden rounded-3xl border border-[#38BDF8]/25 shadow-[0_24px_64px_rgba(3,9,22,0.65)] focus-visible:outline-2 focus-visible:outline-[#38BDF8] ${
+        className={`ca-dive-stage relative overflow-hidden rounded-3xl border border-white/15 shadow-[0_24px_64px_rgba(3,9,22,0.65)] focus-visible:outline-2 focus-visible:outline-[#E09F4B] ${
           phase === 'case' || phase === 'diving' ? 'is-case' : ''
         }`}
       >

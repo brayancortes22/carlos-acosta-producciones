@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BookOpen, Calendar, LayoutGrid, Maximize2 } from 'lucide-react';
+import { Calendar } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CatalogFilterBar } from '../components/catalog/CatalogFilterBar';
 import { PhotoAlbum3D } from '../components/catalog/PhotoAlbum3D';
@@ -65,52 +65,21 @@ export function CatalogPage({ items, services }: CatalogPageProps) {
   return (
     <div className="min-h-screen">
       <PageAtmosphericHeader
-        stageNumber="01"
-        eyebrow="C.A Producciones · Portafolio Interactivo"
-        title="Catálogo"
-        accentWord="Audiovisual"
-        subtitle="Explora todas nuestras producciones en el álbum virtual o cambia a tarjetas para ver de un vistazo cada fotografía, toma aérea y campaña entregada."
+        compact
+        title="Catálogo de Producciones"
+        subtitle="Recorre nuestros trabajos reales por proyecto en el álbum interactivo o explóralos todos en tarjetas."
         actions={
-          <>
-            {viewMode === 'album' ? (
-              <button
-                type="button"
-                onClick={() => setAlbumFullscreen(true)}
-                className="specular-glass inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#38BDF8]/40 px-5 py-3 text-xs font-semibold uppercase tracking-wider text-white transition hover:border-[#38BDF8] hover:text-[#38BDF8]"
-              >
-                <Maximize2 className="h-4 w-4 text-[#38BDF8]" />
-                Ver álbum completo
-              </button>
-            ) : null}
-            <button
-              type="button"
-              onClick={() => setViewMode((m) => (m === 'album' ? 'grid' : 'album'))}
-              className="specular-glass inline-flex cursor-pointer items-center gap-2 rounded-full px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-200 transition hover:border-[#38BDF8] hover:text-white"
-            >
-              {viewMode === 'album' ? (
-                <>
-                  <LayoutGrid className="h-4 w-4 text-[#38BDF8]" />
-                  Ver en tarjetas
-                </>
-              ) : (
-                <>
-                  <BookOpen className="h-4 w-4 text-[#38BDF8]" />
-                  Abrir álbum virtual
-                </>
-              )}
-            </button>
-            <Link
-              to="/agendar"
-              className="inline-flex items-center gap-2 rounded-full bg-[#38BDF8] px-6 py-3 text-xs font-semibold uppercase tracking-wider text-[#04060A] transition hover:bg-[#7DD3FC]"
-            >
-              <Calendar className="h-4 w-4" />
-              Cotizar paquete
-            </Link>
-          </>
+          <Link
+            to="/agendar"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#E09F4B] px-6 py-2.5 text-sm font-semibold text-[#0B121B] transition hover:bg-[#EFC27F]"
+          >
+            <Calendar className="h-4 w-4" />
+            Cotizar paquete
+          </Link>
         }
       />
 
-      <section className="relative z-20 mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12">
+      <section className="relative z-20 mx-auto max-w-7xl px-4 py-4 sm:px-6 sm:py-8">
         <CatalogFilterBar
           query={query}
           viewMode={viewMode}

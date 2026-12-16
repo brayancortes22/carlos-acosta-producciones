@@ -96,13 +96,22 @@ export function createStudioApp(overrides: Partial<AppConfig> = {}): StudioAppHa
 
   const indexHtmlPath = path.join(config.frontendDistDir, 'index.html');
   if (fs.existsSync(indexHtmlPath)) {
+    const distRoot = path.resolve(config.frontendDistDir);
     app.use(express.static(config.frontendDistDir, { index: false }));
     app.get('*', (req, res, next) => {
       if (req.path.startsWith('/api/') || req.path.startsWith('/uploads/')) {
         next();
         return;
       }
-      res.sendFile(indexHtmlPath);
+      const cleanRel = req.path.replace(/^\/+|\/+$/g, '');
+      const routeHtml = cleanRel
+        ? path.resolve(distRoot, cleanRel, 'index.html')
+        : indexHtmlPath;
+      const targetHtml =
+        routeHtml.startsWith(distRoot + path.sep) && fs.existsSync(routeHtml)
+          ? routeHtml
+          : indexHtmlPath;
+      res.sendFile(targetHtml);
     });
   }
 

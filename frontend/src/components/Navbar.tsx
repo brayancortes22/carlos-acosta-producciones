@@ -1,6 +1,6 @@
 import { memo, useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { Lock, Menu, X } from 'lucide-react';
+import { useLocation, Link } from 'react-router-dom';
+import { Calendar, Menu, X } from 'lucide-react';
 import type { SiteSettings } from '../types/studio';
 import { assetUrl } from '../utils/assetUrl';
 
@@ -10,9 +10,9 @@ interface NavbarProps {
 
 const NAV_LINKS = [
   { to: '/', label: 'Inicio' },
-  { to: '/catalogo', label: 'Catálogo' },
+  { to: '/catalogo', label: 'Portafolio' },
   { to: '/quienes-somos', label: 'Quiénes Somos' },
-  { to: '/agendar', label: 'Costos y Agenda' },
+  { to: '/agendar', label: 'Tarifas y Agenda' },
 ];
 
 export const Navbar = memo(function Navbar({ settings }: NavbarProps) {
@@ -27,58 +27,61 @@ export const Navbar = memo(function Navbar({ settings }: NavbarProps) {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
   const brandName = settings.brand_name || 'Carlos Acosta Producciones';
 
   return (
     <header
       className={`fixed inset-x-0 top-0 z-40 transition-colors duration-200 ${
         scrolled
-          ? 'border-b border-white/15 bg-[#0A1222] py-3 shadow-[0_8px_24px_rgba(4,10,24,0.65)]'
-          : 'bg-gradient-to-b from-[#0A1222]/92 via-[#0A1222]/60 to-transparent py-4'
+          ? 'border-b border-[#F4EFE6]/12 bg-[#0B121B]/95 py-2.5 backdrop-blur-md shadow-[0_8px_24px_rgba(4,8,14,0.6)]'
+          : 'bg-gradient-to-b from-[#0B121B]/90 via-[#0B121B]/55 to-transparent py-3.5'
       }`}
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-6">
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6">
         <Link
           to="/"
-          aria-label={brandName}
-          className="flex items-center gap-3 focus-visible:outline-[#38BDF8]"
+          className="inline-flex min-h-[44px] min-w-[44px] items-center gap-3 rounded-lg py-1 pr-2"
         >
           <img
-            src={assetUrl('/assets/logo-carlos-acosta.webp')}
+            src={assetUrl('/assets/logo-carlos-acosta-sm.webp')}
             alt={brandName}
-            width={912}
-            height={653}
-            className="h-11 w-auto object-contain sm:h-12"
+            width={120}
+            height={86}
+            className="h-10 w-auto object-contain sm:h-11"
           />
-          <span className="hidden border-l border-white/15 pl-3 text-[11px] font-medium uppercase tracking-[0.2em] text-slate-300 lg:inline">
-            Producción Audiovisual &amp; Drones
+          <span className="hidden text-xs font-medium text-[#C8C2B8] lg:inline">
+            Cine Aéreo &amp; Fotografía · Colombia
           </span>
         </Link>
 
-        <nav aria-label="Navegación principal" className="hidden items-center gap-7 md:flex">
+        <nav aria-label="Navegación principal" className="hidden items-center gap-5 md:flex">
           {NAV_LINKS.map((item) => {
             const active = pathname === item.to;
             return (
               <Link
                 key={item.to}
                 to={item.to}
-                className={`relative py-1 text-sm font-medium transition-colors ${
-                  active ? 'text-[#38BDF8]' : 'text-slate-300 hover:text-white'
+                className={`relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-2 text-sm font-medium transition-colors ${
+                  active ? 'text-[#E09F4B]' : 'text-[#D4CDC2] hover:text-white'
                 }`}
               >
                 {item.label}
                 {active && (
-                  <span className="absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-[#38BDF8]" />
+                  <span className="absolute inset-x-2 bottom-2 h-0.5 rounded-full bg-[#E09F4B]" />
                 )}
               </Link>
             );
           })}
           <Link
-            to="/admin"
-            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-medium uppercase tracking-wider text-slate-100 transition hover:border-[#38BDF8]/60 hover:bg-[#38BDF8]/15"
+            to="/agendar"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#E09F4B]/60 bg-[#E09F4B]/12 px-5 py-2 text-sm font-semibold text-[#F4EFE6] transition hover:bg-[#E09F4B] hover:text-[#0B121B]"
           >
-            <Lock className="h-3.5 w-3.5 text-[#38BDF8]" />
-            CMS Estudio
+            <Calendar className="h-4 w-4 text-[#E09F4B]" />
+            Agendar Cita
           </Link>
         </nav>
 
@@ -87,15 +90,18 @@ export const Navbar = memo(function Navbar({ settings }: NavbarProps) {
           onClick={() => setMenuOpen((prev) => !prev)}
           aria-expanded={menuOpen}
           aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-white md:hidden"
+          className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-xl border border-[#F4EFE6]/18 bg-[#131C28]/90 text-[#F4EFE6] md:hidden"
         >
           {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
 
       {menuOpen && (
-        <div className="border-t border-white/15 bg-[#0C172E] px-6 py-5 md:hidden">
-          <div className="flex flex-col gap-4">
+        <nav
+          aria-label="Menú móvil"
+          className="border-t border-[#F4EFE6]/12 bg-[#0F1722] px-5 py-4 md:hidden"
+        >
+          <div className="flex flex-col gap-1">
             {NAV_LINKS.map((item) => {
               const active = pathname === item.to;
               return (
@@ -103,8 +109,10 @@ export const Navbar = memo(function Navbar({ settings }: NavbarProps) {
                   key={item.to}
                   to={item.to}
                   onClick={() => setMenuOpen(false)}
-                  className={`text-base font-medium ${
-                    active ? 'text-[#38BDF8]' : 'text-slate-200 hover:text-[#38BDF8]'
+                  className={`flex min-h-[44px] items-center rounded-xl px-3 text-base font-medium ${
+                    active
+                      ? 'bg-[#E09F4B]/12 text-[#E09F4B]'
+                      : 'text-[#F4EFE6] hover:bg-white/5'
                   }`}
                 >
                   {item.label}
@@ -112,15 +120,15 @@ export const Navbar = memo(function Navbar({ settings }: NavbarProps) {
               );
             })}
             <Link
-              to="/admin"
+              to="/agendar"
               onClick={() => setMenuOpen(false)}
-              className="mt-2 inline-flex items-center justify-center gap-2 rounded-full border border-[#38BDF8]/40 bg-[#38BDF8]/15 px-4 py-2.5 text-sm font-medium text-white"
+              className="mt-2 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#E09F4B] px-5 py-3 text-sm font-semibold text-[#0B121B]"
             >
-              <Lock className="h-4 w-4 text-[#38BDF8]" />
-              Ingresar al CMS
+              <Calendar className="h-4 w-4" />
+              Agendar Cita
             </Link>
           </div>
-        </div>
+        </nav>
       )}
     </header>
   );

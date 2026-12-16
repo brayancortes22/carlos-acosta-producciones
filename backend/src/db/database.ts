@@ -105,15 +105,31 @@ export function openDatabase(dataDir: string): DatabaseSync {
       db.prepare('PRAGMA table_info(portfolio_items)').all() as Array<{ name: string }>
     ).map((col) => col.name),
   );
-  const optionalCols: Array<[string, string]> = [
+  const optionalPortfolioCols: Array<[string, string]> = [
     ['project_group', 'TEXT'],
     ['client_name', 'TEXT'],
     ['package_bundle', 'TEXT'],
     ['marketing_summary', 'TEXT'],
+    ['deleted_at', 'TEXT'],
   ];
-  for (const [colName, colType] of optionalCols) {
+  for (const [colName, colType] of optionalPortfolioCols) {
     if (!existingCols.has(colName)) {
       db.exec(`ALTER TABLE portfolio_items ADD COLUMN ${colName} ${colType};`);
+    }
+  }
+
+  const existingUserCols = new Set(
+    (
+      db.prepare('PRAGMA table_info(users)').all() as Array<{ name: string }>
+    ).map((col) => col.name),
+  );
+  const optionalUserCols: Array<[string, string]> = [
+    ['failed_attempts', 'INTEGER NOT NULL DEFAULT 0'],
+    ['locked_until', 'TEXT'],
+  ];
+  for (const [colName, colType] of optionalUserCols) {
+    if (!existingUserCols.has(colName)) {
+      db.exec(`ALTER TABLE users ADD COLUMN ${colName} ${colType};`);
     }
   }
 

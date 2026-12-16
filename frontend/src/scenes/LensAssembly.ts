@@ -25,28 +25,28 @@ export class LensAssembly {
       opacity: 1,
     });
     const flareMat = new THREE.MeshBasicMaterial({
-      color: 0x38bdf8,
+      color: 0xe09f4b,
       transparent: true,
       opacity: 0.9,
     });
     const housingMat = new THREE.MeshPhongMaterial({
-      color: 0x132038,
-      specular: 0x475569,
+      color: 0x0b121b,
+      specular: 0x6faed4,
       shininess: 50,
       side: THREE.DoubleSide,
       transparent: true,
       opacity: 1,
     });
     const focusMat = new THREE.MeshPhongMaterial({
-      color: 0x334155,
+      color: 0x2b3645,
       specular: 0x94a3b8,
       shininess: 60,
       transparent: true,
       opacity: 1,
     });
     const bladeMat = new THREE.MeshPhongMaterial({
-      color: 0x16243d,
-      specular: 0x7dd3fc,
+      color: 0x162130,
+      specular: 0xe09f4b,
       shininess: 62,
       side: THREE.DoubleSide,
       transparent: true,
@@ -74,13 +74,13 @@ export class LensAssembly {
     housingMask.position.z = 0.22;
     this.group.add(housingMask);
 
-    // Velo de obturador inicial cuando el lente está cerrado
+    // Velo sutil de obturador sin tapar del todo el contenido durante el reveal
     this.shutterBackdrop = new THREE.Mesh(
       new THREE.CircleGeometry(1.95, 28),
       new THREE.MeshBasicMaterial({
-        color: 0x0a1222,
+        color: 0x0b121b,
         transparent: true,
-        opacity: 1,
+        opacity: 0.35,
       }),
     );
     this.shutterBackdrop.position.z = 0.04;

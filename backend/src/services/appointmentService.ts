@@ -4,67 +4,35 @@ import type {
   AppointmentStatus,
   TimeSlot,
 } from '../types/domain.js';
+import {
+  hasSlotClash,
+  InvalidBookingInputError,
+  mapAppointment,
+  SlotConflictError,
+  type RawAppointmentRow,
+} from './appointmentHelpers.js';
 import { recordAudit } from './auditService.js';
 
-export class SlotConflictError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = 'SlotConflictError';
-  }
-}
-
-export class InvalidBookingInputError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = 'InvalidBookingInputError';
-  }
-}
-
-interface RawAppointmentRow {
-  id: number;
-  client_name: string;
-  client_email: string;
-  client_phone: string;
-  company_name: string | null;
-  service_slug: string;
-  event_date: string;
-  time_slot: TimeSlot;
-  location_city: string;
-  budget_range: string | null;
-  notes: string | null;
-  status: AppointmentStatus;
-  consent_accepted_at: string;
-  created_at: string;
-}
-
-function mapAppointment(row: RawAppointmentRow): AppointmentRecord {
-  return {
-    id: row.id,
-    clientName: row.client_name,
-    clientEmail: row.client_email,
-    clientPhone: row.client_phone,
-    companyName: row.company_name,
-    serviceSlug: row.service_slug,
-    eventDate: row.event_date,
-    timeSlot: row.time_slot,
-    locationCity: row.location_city,
-    budgetRange: row.budget_range,
-    notes: row.notes,
-    status: row.status,
-    consentAcceptedAt: row.consent_accepted_at,
-    createdAt: row.created_at,
-  };
-}
+export { InvalidBookingInputError, SlotConflictError };
 
 export function getOccupiedSlotsForDate(
   db: DatabaseSync,
   eventDate: string,
+  excludeId?: number,
 ): TimeSlot[] {
-  const rows = db
-    .prepare(
-      "SELECT time_slot FROM appointments WHERE event_date = ? AND status IN ('pendiente', 'confirmada')",
-    )
-    .all(eventDate) as Array<{ time_slot: TimeSlot }>;
+  const rows = (
+    excludeId
+      ? db
+          .prepare(
+            "SELECT time_slot FROM appointments WHERE event_date = ? AND id != ? AND status IN ('pendiente', 'confirmada')",
+          )
+          .all(eventDate, excludeId)
+      : db
+          .prepare(
+            "SELECT time_slot FROM appointments WHERE event_date = ? AND status IN ('pendiente', 'confirmada')",
+          )
+          .all(eventDate)
+  ) as Array<{ time_slot: TimeSlot }>;
   return rows.map((r) => r.time_slot);
 }
 
@@ -99,12 +67,7 @@ export function createBookedAppointment(
   db.exec('BEGIN IMMEDIATE');
   try {
     const activeSlots = getOccupiedSlotsForDate(db, input.eventDate);
-    const hasConflict =
-      activeSlots.includes(input.timeSlot) ||
-      activeSlots.includes('jornada') ||
-      (input.timeSlot === 'jornada' && activeSlots.length > 0);
-
-    if (hasConflict) {
+    if (hasSlotClash(activeSlots, input.timeSlot)) {
       throw new SlotConflictError(
         'Ese bloque horario ya tiene una reserva activa. Selecciona otra franja o fecha.',
       );
@@ -136,7 +99,7 @@ export function createBookedAppointment(
 
     const insertedId = Number(insertRes.lastInsertRowid);
     recordAudit(db, {
-      actor: input.clientEmail.toLowerCase(),
+      actor: input.clientEmail ? input.clientEmail.toLowerCase() : input.clientPhone,
       action: 'appointment.created',
       targetType: 'appointment',
       targetId: insertedId,
@@ -174,12 +137,42 @@ export function updateAppointmentStatus(
   id: number,
   status: AppointmentStatus,
 ): AppointmentRecord | null {
-  const existing = db.prepare('SELECT id FROM appointments WHERE id = ?').get(id) as
-    | { id: number }
-    | undefined;
+  return updateAppointmentDetails(db, id, { status });
+}
+
+export function updateAppointmentDetails(
+  db: DatabaseSync,
+  id: number,
+  patch: Partial<{
+    status: AppointmentStatus;
+    eventDate: string;
+    timeSlot: TimeSlot;
+    notes: string | null;
+  }>,
+): AppointmentRecord | null {
+  const existing = db
+    .prepare('SELECT * FROM appointments WHERE id = ?')
+    .get(id) as unknown as RawAppointmentRow | undefined;
   if (!existing) return null;
 
-  db.prepare('UPDATE appointments SET status = ? WHERE id = ?').run(status, id);
+  const nextStatus = patch.status ?? existing.status;
+  const nextDate = patch.eventDate ?? existing.event_date;
+  const nextSlot = patch.timeSlot ?? existing.time_slot;
+  const nextNotes = patch.notes !== undefined ? patch.notes : existing.notes;
+
+  if (nextStatus === 'pendiente' || nextStatus === 'confirmada') {
+    const activeSlots = getOccupiedSlotsForDate(db, nextDate, id);
+    if (hasSlotClash(activeSlots, nextSlot)) {
+      throw new SlotConflictError(
+        'La nueva franja ya tiene otra reserva activa en esa fecha.',
+      );
+    }
+  }
+
+  db.prepare(
+    'UPDATE appointments SET status = ?, event_date = ?, time_slot = ?, notes = ? WHERE id = ?',
+  ).run(nextStatus, nextDate, nextSlot, nextNotes, id);
+
   const row = db
     .prepare('SELECT * FROM appointments WHERE id = ?')
     .get(id) as unknown as RawAppointmentRow;
