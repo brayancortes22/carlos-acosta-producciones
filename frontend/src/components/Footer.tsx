@@ -4,11 +4,10 @@ import { Link, useLocation } from 'react-router-dom';
 import type { SiteSettings } from '../types/studio';
 import { assetUrl } from '../utils/assetUrl';
 import { buildWhatsAppUrl } from '../utils/format';
-import { FooterAnamorphicStage } from './footer/FooterAnamorphicStage';
+import { FooterBackdrop2DScene } from './footer/FooterBackdrop2DScene';
 import { FooterBottomBar } from './footer/FooterBottomBar';
 import { FooterCompactStrip } from './footer/FooterCompactStrip';
 import { STUDIO_FOOTER_COLUMNS } from './footer/footerColumns';
-import { FooterWordmarkPortal } from './footer/FooterWordmarkPortal';
 
 interface FooterProps {
   settings: SiteSettings;
@@ -73,8 +72,16 @@ export const Footer = memo(function Footer({ settings }: FooterProps) {
   );
 
   return (
-    <footer ref={footerRef} className={`ca-footer z-20 ${isHome ? '' : 'ca-footer-compact'}`}>
-      {isHome && nearViewport && <FooterAnamorphicStage />}
+    <footer
+      ref={footerRef}
+      className={`ca-footer z-20 ${nearViewport ? 'is-active' : ''} ${isHome ? '' : 'ca-footer-compact'}`}
+    >
+      {isHome && (
+        <div className="ca-footer-media" aria-hidden="true">
+          <FooterBackdrop2DScene />
+          <div className="ca-footer-spotlight" />
+        </div>
+      )}
 
       <div className="ca-footer-inner">
         {isHome ? (
@@ -174,7 +181,7 @@ export const Footer = memo(function Footer({ settings }: FooterProps) {
               </div>
             </div>
 
-            <FooterWordmarkPortal isNearViewport={nearViewport} />
+            <div className="ca-footer-scenic-window" aria-hidden="true" />
           </>
         ) : (
           <FooterCompactStrip

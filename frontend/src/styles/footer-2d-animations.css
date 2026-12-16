@@ -1,0 +1,188 @@
+/* Animaciones 2D pausadas hasta que el footer entra en viewport */
+.ca-2d-drone-orbit {
+  transform: translate(670px, 456px);
+}
+
+.ca-footer.is-active .ca-2d-drone-orbit {
+  animation: ca2dDroneOrbit 14s ease-in-out infinite;
+}
+
+.ca-footer.is-active .ca-2d-rotor {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ca2dRotor 0.16s linear infinite;
+}
+
+.ca-footer.is-active .ca-2d-cloud-a {
+  animation: ca2dCloudDrift 22s ease-in-out infinite;
+}
+
+.ca-footer.is-active .ca-2d-cloud-b {
+  animation: ca2dCloudDrift 18s ease-in-out reverse infinite;
+}
+
+.ca-footer.is-active .ca-2d-birds-flight {
+  animation: ca2dBirdsFlight 11s ease-in-out infinite;
+}
+
+.ca-footer.is-active .ca-2d-wing {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ca2dWingFlap 0.72s ease-in-out infinite;
+}
+
+.ca-footer.is-active .ca-2d-ripple-a {
+  animation: ca2dRippleSlide 5.2s ease-in-out infinite;
+}
+
+.ca-footer.is-active .ca-2d-ripple-b {
+  animation: ca2dRippleSlide 6.4s ease-in-out 1.4s infinite;
+}
+
+.ca-footer.is-active .ca-2d-twinkle-a {
+  animation: ca2dTwinkle 3.4s ease-in-out infinite;
+}
+
+.ca-footer.is-active .ca-2d-twinkle-b {
+  animation: ca2dTwinkle 4.2s ease-in-out 1.2s infinite;
+}
+
+.ca-footer.is-active .ca-2d-trees-left {
+  transform-box: fill-box;
+  transform-origin: bottom left;
+  animation: ca2dTreeSway 7s ease-in-out infinite;
+}
+
+.ca-footer.is-active .ca-2d-trees-right {
+  transform-box: fill-box;
+  transform-origin: bottom right;
+  animation: ca2dTreeSway 8s ease-in-out reverse infinite;
+}
+
+.ca-footer-bottom {
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(244, 239, 230, 0.14);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem 1.5rem;
+}
+
+@media (min-width: 1101px) {
+  .ca-footer-bottom {
+    padding-right: 9.5rem;
+  }
+}
+
+.ca-socials {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.ca-socials a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 9999px;
+  background-color: rgba(8, 13, 20, 0.55);
+  color: #f4efe6;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.ca-socials a:hover {
+  color: #e09f4b;
+  background-color: rgba(244, 239, 230, 0.12);
+}
+
+.ca-legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1.25rem;
+  font-size: 0.85rem;
+  color: #cbd5e1;
+}
+
+.ca-legal a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #f4efe6;
+  text-decoration: none;
+}
+
+.ca-legal a:hover {
+  color: #e09f4b;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 1100px) {
+  .ca-footer {
+    min-height: 0;
+    padding: 2rem 0 0 0;
+  }
+
+  .ca-footer-inner {
+    order: 0;
+    padding-left: max(1.25rem, env(safe-area-inset-left));
+    padding-right: max(1.25rem, env(safe-area-inset-right));
+    padding-bottom: 1.5rem;
+  }
+
+  .ca-footer-scenic-window {
+    display: none;
+  }
+
+  .ca-footer-media {
+    position: relative;
+    inset: auto;
+    order: 1;
+    width: 100%;
+    height: auto;
+    z-index: 0;
+  }
+
+  .ca-footer-media::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: clamp(48px, 14vw, 96px);
+    background: linear-gradient(180deg, #080d14 0%, rgba(8, 13, 20, 0) 100%);
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .ca-footer-bg {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1440 / 760;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ca-footer.is-active .ca-2d-drone-orbit,
+  .ca-footer.is-active .ca-2d-rotor,
+  .ca-footer.is-active .ca-2d-cloud-a,
+  .ca-footer.is-active .ca-2d-cloud-b,
+  .ca-footer.is-active .ca-2d-birds-flight,
+  .ca-footer.is-active .ca-2d-wing,
+  .ca-footer.is-active .ca-2d-ripple-a,
+  .ca-footer.is-active .ca-2d-ripple-b,
+  .ca-footer.is-active .ca-2d-twinkle-a,
+  .ca-footer.is-active .ca-2d-twinkle-b,
+  .ca-footer.is-active .ca-2d-trees-left,
+  .ca-footer.is-active .ca-2d-trees-right {
+    animation: none;
+  }
+  .ca-footer-links a:hover {
+    transform: none;
+  }
+}
