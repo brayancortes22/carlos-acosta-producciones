@@ -11,7 +11,7 @@ interface FounderHeroStageProps {
   founderName: string;
   locationLabel: string;
   phase: DiveVisualPhase;
-  wordmarkRef: RefObject<SVGSVGElement | null>;
+  wordmarkRef: RefObject<HTMLDivElement | null>;
   onEnterCase: () => void;
 }
 
@@ -27,122 +27,118 @@ export function FounderHeroStage({
   const isReturning = phase === 'exiting';
 
   return (
-    <div
-      className={`relative aspect-[5/4] min-h-[340px] w-full overflow-hidden sm:aspect-[16/10] lg:aspect-[16/9] ${
-        isDiving ? 'ca-dive-zoom-active' : isReturning ? 'ca-dive-zoom-return' : ''
-      }`}
-    >
-      {/* Capa 0: Placa de estudio Midnight Sapphire */}
-      <img
-        src={assetUrl('/assets/carlos-studio-plate.webp')}
-        alt="Carlos Acosta en estudio cinematográfico Midnight Sapphire"
-        width={1536}
-        height={1024}
-        decoding="async"
-        className="ca-dive-mask absolute inset-0 h-full w-full object-cover object-[50%_18%]"
-      />
+    <div className={isDiving ? 'ca-dive-zoom-active' : isReturning ? 'ca-dive-zoom-return' : ''}>
+      <div className="relative aspect-[5/4] min-h-[340px] w-full overflow-hidden sm:aspect-[16/10] lg:aspect-[16/9]">
+        <img
+          src={assetUrl('/assets/carlos-studio-plate.webp')}
+          alt={`${founderName} en set de estudio cinematográfico`}
+          width={1536}
+          height={1024}
+          decoding="async"
+          className="ca-dive-mask absolute inset-0 h-full w-full object-cover object-[50%_10%]"
+        />
 
-      {/* Capa 3: Wordmark gigante detrás de Carlos */}
-      <svg
-        ref={wordmarkRef}
-        viewBox="0 0 1440 240"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-        className={`pointer-events-none absolute left-0 top-[4%] z-[3] h-[28%] w-full px-3 transition-all duration-300 ease-out ${
-          isDiving ? '-translate-y-10 opacity-0' : 'ca-wordmark-enter'
-        }`}
-      >
-        <defs>
-          <linearGradient id="caWordmarkGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.96" />
-            <stop offset="55%" stopColor="#E0F2FE" stopOpacity="0.82" />
-            <stop offset="100%" stopColor="#38BDF8" stopOpacity="0.2" />
-          </linearGradient>
-        </defs>
-        <text
-          x="14"
-          y="196"
-          textLength="1412"
-          lengthAdjust="spacingAndGlyphs"
-          fill="url(#caWordmarkGrad)"
-          style={{
-            fontFamily: 'var(--font-display)',
-            fontWeight: 800,
-            fontSize: '210px',
-            letterSpacing: '-6px',
-          }}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B121B]/82 via-transparent to-[#0B121B]/25"
+        />
+
+        {/* Desktop overlay card (oculto en móvil para no tapar el rostro) */}
+        <div
+          ref={wordmarkRef}
+          className={`pointer-events-none hidden transition-all duration-300 md:block md:absolute md:left-8 md:top-7 md:z-[6] md:max-w-xs ${
+            isDiving ? '-translate-y-4 opacity-0' : 'opacity-100'
+          }`}
         >
-          CARLOS ACOSTA
-        </text>
-      </svg>
-
-      {/* Capa 4: Recorte transparente pixel-aligned encima de las letras */}
-      <img
-        src={assetUrl('/assets/carlos-studio-cutout.webp')}
-        alt={`${founderName} con dron cinematográfico y portátil de producción`}
-        width={1536}
-        height={1024}
-        decoding="async"
-        className={`pointer-events-none absolute inset-0 z-[4] h-full w-full object-cover object-[50%_18%] transition-opacity duration-500 ${
-          isDiving ? 'opacity-0' : 'opacity-100'
-        }`}
-      />
-
-      {/* Capa 5: Gafete/Lanyard interactivo superior derecho (con espacio para jalar y rebotar) */}
-      <div className="pointer-events-none absolute -top-5 right-3 z-[12] sm:-top-9 sm:right-8 lg:right-12">
-        <FounderLanyardBadge settings={settings} exiting={isDiving} />
-      </div>
-
-      {/* Capa 6: Script manuscrito izquierdo + zona clicable sobre la laptop */}
-      <p
-        className={`ca-dive-script pointer-events-none absolute left-5 top-[23%] z-[6] text-2xl text-[#38BDF8] transition-opacity duration-300 sm:left-10 sm:text-4xl lg:text-5xl ${
-          isDiving ? 'opacity-0' : 'ca-script-enter'
-        }`}
-      >
-        film · drone · 4k
-      </p>
-
-      <button
-        type="button"
-        onClick={onEnterCase}
-        title="Abrir portátil y reproducir casos reales"
-        aria-label="Hacer zoom al portátil para ver las producciones de Carlos"
-        className={`group absolute left-[54%] top-[46%] z-[6] hidden h-[36%] w-[26%] cursor-pointer rounded-xl border border-transparent transition hover:border-[#38BDF8]/60 hover:bg-[#38BDF8]/10 md:block ${
-          isDiving ? 'pointer-events-none opacity-0' : ''
-        }`}
-      >
-        <span className="specular-glass absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-semibold text-[#38BDF8] opacity-0 transition group-hover:opacity-100">
-          Clic para sumergirse ↓
-        </span>
-      </button>
-
-      {/* Barra inferior de acción + gota animada estilo Haldoren */}
-      <div
-        className={`absolute inset-x-4 bottom-4 z-[7] flex items-center justify-center transition-opacity duration-300 sm:inset-x-8 sm:bottom-7 sm:justify-between ${
-          isDiving ? 'pointer-events-none opacity-0' : 'opacity-100'
-        }`}
-      >
-        <div className="specular-glass hidden rounded-2xl px-4 py-2.5 sm:block">
-          <p className="font-tech text-[10px] uppercase tracking-[0.2em] text-[#38BDF8] sm:text-[11px]">
-            DIRECTOR &amp; PILOTO UAS · {locationLabel}
-          </p>
-          <p className="text-sm font-bold text-white sm:text-base">{founderName}</p>
+          <div className="rounded-2xl border border-white/15 bg-[#0B121B]/88 px-4 py-3 backdrop-blur-md">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#E09F4B]">
+              Director Audiovisual &amp; Piloto UAS
+            </p>
+            <p className="font-display mt-0.5 text-lg font-bold text-[#F4EFE6] sm:text-xl">
+              {founderName}
+            </p>
+            <p className="mt-0.5 text-xs text-[#C6D0DF]">{locationLabel}</p>
+          </div>
         </div>
 
-        <div className="specular-glass hidden items-center gap-3 rounded-full px-3.5 py-1.5 md:flex">
-          <span className="ca-hint-drip" aria-hidden="true" />
-          <span className="font-tech text-[11px] uppercase tracking-[0.18em] text-white">
-            Haz clic en el portátil
+        <img
+          src={assetUrl('/assets/carlos-studio-cutout.webp')}
+          alt={`${founderName} sosteniendo portátil de edición`}
+          width={1536}
+          height={1024}
+          decoding="async"
+          className={`pointer-events-none absolute inset-0 z-[4] h-full w-full object-cover object-[50%_10%] transition-opacity duration-500 ${
+            isDiving ? 'opacity-0' : 'opacity-100'
+          }`}
+        />
+
+        <div className="pointer-events-none absolute -top-5 right-3 z-[12] sm:-top-9 sm:right-8 lg:right-12">
+          <FounderLanyardBadge settings={settings} exiting={isDiving} />
+        </div>
+
+        {/* Pantalla activa e iluminada sobre el portátil */}
+        <button
+          type="button"
+          onClick={onEnterCase}
+          title="Abrir portátil y reproducir casos reales"
+          aria-label="Hacer zoom al portátil para ver las producciones de Carlos"
+          className={`group absolute left-[54.8%] top-[47%] z-[6] hidden h-[33%] w-[24.5%] cursor-pointer overflow-hidden rounded-lg border border-[#E09F4B]/55 bg-[#0B121B] shadow-[0_0_28px_rgba(224,159,75,0.28)] transition hover:scale-[1.02] hover:border-[#E09F4B] md:block ${
+            isDiving ? 'pointer-events-none opacity-0' : ''
+          }`}
+        >
+          <img
+            src={assetUrl('/assets/carlos-fase-2-edicion-thumb.webp')}
+            alt=""
+            aria-hidden="true"
+            className="h-full w-full object-cover opacity-85 transition duration-500 group-hover:opacity-100"
+          />
+          <span className="absolute inset-0 bg-gradient-to-t from-[#0B121B]/85 via-transparent to-transparent" />
+          <span className="absolute bottom-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#E09F4B]/50 bg-[#0B121B]/90 px-3 py-1 text-[11px] font-semibold text-[#E09F4B]">
+            Ver showreel en pantalla
           </span>
+        </button>
+
+        <div
+          className={`absolute inset-x-4 bottom-4 z-[7] hidden items-center justify-between gap-3 transition-opacity duration-300 md:flex md:inset-x-8 md:bottom-6 ${
+            isDiving ? 'pointer-events-none opacity-0' : 'opacity-100'
+          }`}
+        >
+          <div className="flex items-center gap-3 rounded-full border border-white/15 bg-[#0B121B]/85 px-3.5 py-2 backdrop-blur-md">
+            <span className="ca-hint-drip" aria-hidden="true" />
+            <span className="text-xs font-medium text-[#F4EFE6]">
+              Haz clic en el portátil o usa el botón
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={onEnterCase}
+            className="ml-auto inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full bg-[#E09F4B] px-5 py-2.5 text-xs font-bold text-[#0B121B] shadow-[0_12px_28px_rgba(0,0,0,0.45)] transition hover:-translate-y-0.5 hover:bg-[#EFC27F]"
+          >
+            <Laptop className="h-4 w-4" />
+            Ver trabajos en pantalla
+            <ArrowDown className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      </div>
+
+      {/* Pie móvil limpio debajo del retrato para no tapar el rostro ni chocar con el gafete */}
+      <div className="flex flex-col gap-3 border-t border-white/10 bg-[#0B121B]/90 p-4 md:hidden">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#E09F4B]">
+            Director Audiovisual &amp; Piloto UAS
+          </p>
+          <p className="font-display mt-0.5 text-lg font-bold text-[#F4EFE6]">{founderName}</p>
+          <p className="mt-0.5 text-xs text-[#C6D0DF]">{locationLabel}</p>
         </div>
 
         <button
           type="button"
           onClick={onEnterCase}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#38BDF8] px-5 py-3 text-xs font-bold uppercase tracking-wider text-[#070D1A] shadow-[0_12px_28px_rgba(56,189,248,0.32)] transition hover:-translate-y-0.5 hover:bg-[#7DD3FC]"
+          className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#E09F4B] px-5 py-2.5 text-xs font-bold text-[#0B121B] transition hover:bg-[#EFC27F]"
         >
           <Laptop className="h-4 w-4" />
-          Ver qué hago en laptop
+          Ver trabajos en pantalla
           <ArrowDown className="h-3.5 w-3.5" />
         </button>
       </div>

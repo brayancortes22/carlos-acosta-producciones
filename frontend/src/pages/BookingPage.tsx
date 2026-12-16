@@ -33,11 +33,9 @@ export function BookingPage({ services, settings }: BookingPageProps) {
   return (
     <div className="min-h-screen">
       <PageAtmosphericHeader
-        stageNumber="03"
-        eyebrow="Tarifas Transparentes & Disponibilidad"
-        title="Costos y"
-        accentWord="Agendamiento"
-        subtitle="Consulta el alcance de cada servicio, arma tu presupuesto combinado interactivo y bloquea tu franja de rodaje sin cruces horarios."
+        compact
+        title="Costos y Agendamiento"
+        subtitle="Consulta nuestras tarifas referenciales, estima tu paquete audiovisual y aparta tu fecha en minutos sin cruces de agenda."
       />
 
       <PricingSection

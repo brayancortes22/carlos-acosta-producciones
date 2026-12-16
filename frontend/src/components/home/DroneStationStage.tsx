@@ -1,134 +1,114 @@
-import { memo } from 'react';
-import type { ServiceCategory } from '../../types/studio';
+import { useState } from 'react';
+import { ArrowRight, Play } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import type { PortfolioItem, ServiceCategory } from '../../types/studio';
 import { assetUrl } from '../../utils/assetUrl';
 
 interface DroneStationStageProps {
   category: ServiceCategory;
-  index: number;
-  active: boolean;
+  portfolioItems: PortfolioItem[];
 }
 
-const STAGE_THEMES: Record<
+const FALLBACK_STAGE: Record<
   ServiceCategory,
-  {
-    telemetry: string;
-    spec: string;
-    backdropImg?: string;
-    propImg?: string;
-    secondaryProp?: string;
-    bars?: string[];
-  }
+  { poster: string; video?: string; label: string }
 > = {
   drone: {
-    telemetry: 'FPV FLIGHT · ALT 120M · HORIZONTE 4K',
-    spec: 'Estabilización 3-ejes + Ruta GPS',
-    backdropImg: assetUrl('/assets/aerial-night-plate.webp'),
+    poster: '/assets/carlos-fase-1-rodaje-thumb.webp',
+    video: '/assets/samples/reel-drone-finca.mp4',
+    label: 'Hacienda El Mirador · Grabación aérea 4K',
   },
   fotografia: {
-    telemetry: 'OPTICS 135MM T1.5 · ISO 200 · RAW 16-BIT',
-    spec: 'Iluminación de estudio + Color WebP',
-    propImg: assetUrl('/assets/props/cinema-lens.webp'),
-    secondaryProp: assetUrl('/assets/props/studio-led.webp'),
+    poster: '/assets/samples/cafe-origen-foto.webp',
+    label: 'Origen Café Especial · Fotografía de producto',
   },
   video: {
-    telemetry: 'CINEMA RIG · 24FPS · REC H.264',
-    spec: 'Dirección comercial & Claqueta de rodaje',
-    propImg: assetUrl('/assets/props/camera-rig.webp'),
-    secondaryProp: assetUrl('/assets/props/clapperboard.webp'),
+    poster: '/assets/samples/cafe-origen-foto.webp',
+    video: '/assets/samples/reel-comercial-cafe.mp4',
+    label: 'Spot Comercial 4K · Producción en estudio',
   },
   eventos: {
-    telemetry: 'LIVE COVERAGE · MULTI-CAM · LED BI-COLOR',
-    spec: 'Registro multicámara tierra + aire',
-    backdropImg: assetUrl('/assets/aerial-night-plate.webp'),
-    propImg: assetUrl('/assets/props/studio-led.webp'),
+    poster: '/assets/samples/boda-andina-evento.webp',
+    video: '/assets/samples/reel-boda-andina.mp4',
+    label: 'Cobertura de eventos · Tierra y aire sincronizados',
   },
   marketing: {
-    telemetry: 'DIGITAL GROWTH · REELS 9:16 · PAUTA',
-    spec: 'Calendario visual & Piezas de conversión',
-    propImg: assetUrl('/assets/props/clapperboard.webp'),
-    bars: ['ALCANCE', 'RETENCIÓN', 'CONVERSIÓN'],
+    poster: '/assets/carlos-fase-3-catalogo-thumb.webp',
+    label: 'Contenido y pauta listos para publicar',
   },
 };
 
-export const DroneStationStage = memo(function DroneStationStage({
-  category,
-  active,
-}: DroneStationStageProps) {
-  const theme = STAGE_THEMES[category] ?? STAGE_THEMES.drone;
+export function DroneStationStage({ category, portfolioItems }: DroneStationStageProps) {
+  const [playingVideo, setPlayingVideo] = useState(false);
+  const matchingItem = portfolioItems.find((it) => it.category === category);
+  const fallback = FALLBACK_STAGE[category] ?? FALLBACK_STAGE.drone;
 
-  // Z-index estricto z-[5] para quedar DETRÁS del <canvas> 3D (z-10) mientras el dron vuela por delante
+  const isVideo = matchingItem ? matchingItem.mediaType === 'video' : Boolean(fallback.video);
+  const mediaPoster = matchingItem
+    ? matchingItem.mediaType === 'video'
+      ? matchingItem.posterUrl || assetUrl(fallback.poster)
+      : matchingItem.fileUrl
+    : assetUrl(fallback.poster);
+  const mediaVideoUrl =
+    matchingItem?.mediaType === 'video'
+      ? matchingItem.fileUrl
+      : fallback.video
+        ? assetUrl(fallback.video)
+        : null;
+  const captionLabel = matchingItem
+    ? `${matchingItem.clientName || matchingItem.title}`
+    : fallback.label;
+
   return (
-    <div
-      aria-hidden="true"
-      className={`relative z-[5] hidden aspect-[16/10] w-full overflow-hidden rounded-3xl border transition-colors duration-300 lg:block ${
-        active
-          ? 'border-[#38BDF8]/65 bg-[#0D1A33]/85'
-          : 'border-white/10 bg-[#0B152A]/65'
-      }`}
-    >
-      {theme.backdropImg && (
-        <div
-          className="absolute inset-0 bg-cover bg-center opacity-50 transition-opacity duration-500"
-          style={{ backgroundImage: `url('${theme.backdropImg}')` }}
-        />
-      )}
+    <div className="relative overflow-hidden rounded-2xl border border-[#F4EFE6]/12 bg-[#0E1621]">
+      <div className="relative aspect-[16/10] w-full bg-black">
+        {isVideo && mediaVideoUrl && playingVideo ? (
+          <video
+            key={mediaVideoUrl}
+            src={mediaVideoUrl}
+            poster={mediaPoster}
+            controls
+            autoPlay
+            playsInline
+            preload="metadata"
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <img
+            src={mediaPoster}
+            alt={captionLabel}
+            width={560}
+            height={350}
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover"
+          />
+        )}
 
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(56,189,248,0.16)_0%,rgba(10,18,34,0.68)_75%)]" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0B121B]/95 to-transparent" />
 
-      {/* Retícula visor cinematográfico y horizonte artificial */}
-      <div className="pointer-events-none absolute inset-5 rounded-2xl border border-white/10">
-        <span className="absolute left-3 top-3 h-3 w-3 border-l border-t border-[#38BDF8]/55" />
-        <span className="absolute right-3 top-3 h-3 w-3 border-r border-t border-[#38BDF8]/55" />
-        <span className="absolute bottom-3 left-3 h-3 w-3 border-b border-l border-[#38BDF8]/55" />
-        <span className="absolute bottom-3 right-3 h-3 w-3 border-b border-r border-[#38BDF8]/55" />
+        {isVideo && mediaVideoUrl && !playingVideo && (
+          <button
+            type="button"
+            onClick={() => setPlayingVideo(true)}
+            aria-label={`Reproducir muestra de ${captionLabel}`}
+            className="absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-[#E09F4B] text-[#0B121B] shadow-xl transition hover:scale-105 hover:bg-[#EFC27F]"
+          >
+            <Play className="ml-0.5 h-6 w-6 fill-current" />
+          </button>
+        )}
       </div>
 
-      {/* Utilería contextual de estudio en esquinas sin obstruir el centro del vuelo 3D */}
-      {theme.propImg && (
-        <img
-          src={theme.propImg}
-          alt=""
-          width={240}
-          height={180}
-          decoding="async"
-          className="absolute bottom-6 left-7 w-36 -rotate-6 object-contain opacity-80 drop-shadow-[0_20px_28px_rgba(2,5,14,0.85)]"
-        />
-      )}
-      {theme.secondaryProp && (
-        <img
-          src={theme.secondaryProp}
-          alt=""
-          width={200}
-          height={160}
-          decoding="async"
-          className="absolute right-7 top-10 w-28 rotate-6 object-contain opacity-75 drop-shadow-[0_18px_26px_rgba(2,5,14,0.85)]"
-        />
-      )}
-
-      {theme.bars && (
-        <div className="absolute bottom-14 right-8 flex items-end gap-2.5 opacity-75">
-          {theme.bars.map((label, barIdx) => (
-            <div key={label} className="flex flex-col items-center gap-1.5">
-              <span
-                className="w-6 rounded-t-md bg-gradient-to-t from-[#38BDF8]/40 to-[#38BDF8]"
-                style={{ height: `${38 + barIdx * 24}px` }}
-              />
-              <span className="font-tech text-[9px] text-sky-200">{label}</span>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Meta técnica sutil sin etiquetas repetitivas */}
-      <div className="absolute inset-x-8 top-6 flex items-center justify-between">
-        <span className="font-tech text-[10px] uppercase tracking-[0.18em] text-[#7DD3FC]/85">
-          {theme.telemetry}
-        </span>
-      </div>
-
-      <div className="absolute inset-x-8 bottom-6 flex items-center justify-between">
-        <span className="font-tech text-[11px] text-slate-300/90">{theme.spec}</span>
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs text-[#D4CDC2] sm:px-5">
+        <span className="truncate font-medium text-[#F4EFE6]">{captionLabel}</span>
+        <Link
+          to={`/catalogo?cat=${encodeURIComponent(category)}`}
+          className="inline-flex min-h-[44px] items-center gap-1.5 font-semibold text-[#E09F4B] hover:text-[#EFC27F]"
+        >
+          Ver trabajos similares
+          <ArrowRight className="h-3.5 w-3.5" />
+        </Link>
       </div>
     </div>
   );
-});
+}

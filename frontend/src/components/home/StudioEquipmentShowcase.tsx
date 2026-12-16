@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { Aperture, ArrowRight, Film, Layers, Sparkles } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { PortfolioItem } from '../../types/studio';
 import { assetUrl } from '../../utils/assetUrl';
@@ -8,30 +8,21 @@ interface StudioEquipmentShowcaseProps {
   featuredItems: PortfolioItem[];
 }
 
-const GEAR_ITEMS = [
+const REAL_CRAFT_FRAMES = [
   {
-    name: 'Rig Cinema 4K & Audio',
-    role: 'Rodaje Comercial & Entrevistas',
-    image: assetUrl('/assets/props/camera-rig.webp'),
-    icon: Film,
+    title: 'Captura en campo y altura',
+    caption: 'Rodaje en locación con drones estabilizados y óptica cinematográfica en tierra.',
+    image: '/assets/carlos-fase-1-rodaje-thumb.webp',
   },
   {
-    name: 'Óptica Telefoto & Prime f/1.4',
-    role: 'Retrato & Fotografía de Producto',
-    image: assetUrl('/assets/props/cinema-lens.webp'),
-    icon: Aperture,
+    title: 'Edición y corrección de color',
+    caption: 'Montaje cuadro a cuadro y colorimetría calibrada para cine comercial y redes.',
+    image: '/assets/carlos-fase-2-edicion-thumb.webp',
   },
   {
-    name: 'Claqueta & Etalonaje RAW',
-    role: 'Dirección, Guion & Postproducción',
-    image: assetUrl('/assets/props/clapperboard.webp'),
-    icon: Layers,
-  },
-  {
-    name: 'Iluminación LED RGB Portátil',
-    role: 'Luz Controlada en Estudio y Locación',
-    image: assetUrl('/assets/props/studio-led.webp'),
-    icon: Sparkles,
+    title: 'Entrega lista en álbum privado',
+    caption: 'Fotografías y videos ligeros optimizados para que tus clientes publiquen el mismo día.',
+    image: '/assets/carlos-fase-3-catalogo-thumb.webp',
   },
 ];
 
@@ -39,50 +30,52 @@ export const StudioEquipmentShowcase = memo(function StudioEquipmentShowcase({
   featuredItems,
 }: StudioEquipmentShowcaseProps) {
   return (
-    <section className="relative z-20 mx-auto max-w-7xl px-6 pb-16 pt-4">
-      <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+    <section className="relative z-20 mx-auto max-w-7xl px-4 pb-16 pt-4 sm:px-6">
+      <div className="mb-8 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="font-tech text-xs uppercase tracking-[0.22em] text-[#38BDF8]">
-            Equipamiento &amp; Producción Real
-          </p>
-          <h2 className="font-display mt-3 text-3xl font-bold text-white sm:text-4xl">
-            Arsenal Técnico en Estudio y Locación
+          <h2 className="font-display text-2xl font-bold text-[#F4EFE6] sm:text-3xl">
+            Detrás de cada producción entregada
           </h2>
+          <p className="mt-1.5 text-base text-[#D4CDC2]">
+            Proceso completo desde la grabación en estudio o locación hasta la entrega final.
+          </p>
         </div>
+
         <Link
-          to="/catalogo"
-          className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#38BDF8] hover:text-white"
+          to="/quienes-somos"
+          className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-[#6FAED4] hover:text-[#E09F4B]"
         >
-          Ver catálogo completo ({featuredItems.length}) <ArrowRight className="h-4 w-4" />
+          Conocer cómo trabajamos ({featuredItems.length} producciones en portafolio)
+          <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {GEAR_ITEMS.map((gear) => {
-          const Icon = gear.icon;
-          return (
-            <article
-              key={gear.name}
-              className="curatorial-card flex flex-col items-center rounded-2xl p-5 text-center"
-            >
-              <div className="relative mb-4 flex h-40 w-full items-center justify-center rounded-xl bg-gradient-to-b from-sky-500/10 to-transparent p-3">
-                <img
-                  src={gear.image}
-                  alt={gear.name}
-                  width={320}
-                  height={240}
-                  decoding="async"
-                  className="max-h-36 w-auto object-contain"
-                />
-              </div>
-              <span className="font-tech inline-flex items-center gap-1.5 text-[10px] uppercase tracking-widest text-[#38BDF8]">
-                <Icon className="h-3.5 w-3.5" />
-                {gear.role}
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+        {REAL_CRAFT_FRAMES.map((frame, index) => (
+          <figure
+            key={frame.title}
+            className="overflow-hidden rounded-2xl border border-[#F4EFE6]/10 bg-[#131C28]"
+          >
+            <div className="aspect-[16/10] w-full overflow-hidden bg-[#0B121B]">
+              <img
+                src={assetUrl(frame.image)}
+                alt={frame.title}
+                width={560}
+                height={350}
+                loading="lazy"
+                decoding="async"
+                className="h-full w-full object-cover transition-transform duration-500 hover:scale-[1.03]"
+              />
+            </div>
+            <figcaption className="p-5">
+              <span className="tabular-nums text-xs font-semibold text-[#E09F4B]">
+                0{index + 1} · Flujo de estudio
               </span>
-              <h3 className="font-display mt-1.5 text-base font-bold text-white">{gear.name}</h3>
-            </article>
-          );
-        })}
+              <h3 className="font-display mt-1 text-lg font-bold text-[#F4EFE6]">{frame.title}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-[#D4CDC2]">{frame.caption}</p>
+            </figcaption>
+          </figure>
+        ))}
       </div>
     </section>
   );

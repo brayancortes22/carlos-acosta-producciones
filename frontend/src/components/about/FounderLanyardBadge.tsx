@@ -89,7 +89,7 @@ export function FounderLanyardBadge({
         </div>
       </div>
 
-      <span className="pointer-events-none absolute -bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#38BDF8]/40 bg-[#070D1A]/85 px-2.5 py-0.5 font-tech text-[9px] uppercase tracking-wider text-[#38BDF8] opacity-0 transition group-hover:opacity-100">
+      <span className="pointer-events-none absolute -bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#E09F4B]/50 bg-[#0B121B]/90 px-2.5 py-0.5 text-[10px] font-semibold text-[#E09F4B] opacity-0 transition group-hover:opacity-100">
         {isDragging ? 'Suelta para rebotar' : 'Jálame ↓'}
       </span>
     </div>

@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { PointerCoords } from '../hooks/usePointerParallax';
 import type { ScrollStateRef } from '../hooks/useScrollStage';
 import { DroneGuideRig } from './DroneGuideRig';
 import { LensAssembly } from './LensAssembly';
+import { buildCinemaEnvironment } from './sceneEnvironment';
 
 export class CinemaStageScene {
   private readonly renderer: THREE.WebGLRenderer;
@@ -47,10 +47,7 @@ export class CinemaStageScene {
     this.reducedMotionMql = window.matchMedia('(prefers-reduced-motion: reduce)');
     this.reducedMotion = this.reducedMotionMql.matches;
     this.reducedMotionMql.addEventListener('change', this.handleReducedMotionChange);
-
-    if (options.bootComplete) {
-      this.revealStartMs = performance.now();
-    }
+    this.revealStartMs = options.bootComplete ? performance.now() : performance.now();
 
     this.renderer = new THREE.WebGLRenderer({
       canvas: options.canvas,
@@ -60,46 +57,16 @@ export class CinemaStageScene {
       powerPreference: 'high-performance',
     });
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.15;
+    this.renderer.toneMappingExposure = 1.1;
 
-    const pmrem = new THREE.PMREMGenerator(this.renderer);
-    this.envMap = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    this.scene.environment = this.envMap;
-    this.scene.environmentIntensity = 1.25;
-    pmrem.dispose();
+    const env = buildCinemaEnvironment(this.renderer, this.scene);
+    this.envMap = env.envMap;
+    this.bokehPoints = env.bokehPoints;
 
     this.drone = new DroneGuideRig(() => this.wake());
-
     this.camera = new THREE.PerspectiveCamera(42, 1, 0.1, 45);
     this.camera.position.set(0, 0.05, 6.2);
-
-    const hemiLight = new THREE.HemisphereLight(0x93c5fd, 0x1e293b, 1.55);
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.9);
-    keyLight.position.set(4, 5, 6);
-    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.95);
-    rimLight.position.set(-4, 2, -2);
-
-    this.scene.add(hemiLight, keyLight, rimLight);
     this.scene.add(this.lens.group, this.drone.group);
-
-    const count = 36;
-    const positions = new Float32Array(count * 3);
-    for (let i = 0; i < count; i += 1) {
-      positions[i * 3] = (Math.random() - 0.5) * 14;
-      positions[i * 3 + 1] = (Math.random() - 0.5) * 9;
-      positions[i * 3 + 2] = (Math.random() - 0.5) * 7 - 2;
-    }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    const mat = new THREE.PointsMaterial({
-      color: 0x7dd3fc,
-      size: 2.2,
-      sizeAttenuation: false,
-      transparent: true,
-      opacity: 0.28,
-    });
-    this.bokehPoints = new THREE.Points(geo, mat);
-    this.scene.add(this.bokehPoints);
 
     options.canvas.addEventListener('webglcontextlost', this.handleContextLost);
     this.resize(
@@ -132,9 +99,7 @@ export class CinemaStageScene {
   }
 
   wake(): void {
-    if (this.isDisposed || !this.isVisible || document.hidden || !this.activeOnHome) {
-      return;
-    }
+    if (this.isDisposed || !this.isVisible || document.hidden || !this.activeOnHome) return;
     const scroll = this.scrollRef.current;
     const lensActive = scroll.heroExit < 0.96 || this.revealStartMs === null;
     const droneActive = scroll.droneFocus > 0.03;
@@ -157,11 +122,8 @@ export class CinemaStageScene {
 
   setVisible(visible: boolean): void {
     this.isVisible = visible;
-    if (visible && !this.isDisposed) {
-      this.wake();
-    } else if (!visible) {
-      this.stopLoop();
-    }
+    if (visible && !this.isDisposed) this.wake();
+    else if (!visible) this.stopLoop();
   }
 
   resize(width: number, height: number): void {
@@ -198,16 +160,15 @@ export class CinemaStageScene {
         revealElapsed = 3;
       } else if (this.revealStartMs !== null) {
         revealElapsed = (now - this.revealStartMs) * 0.001;
-        const linear = Math.min(1, Math.max(0, revealElapsed / 0.95));
+        const linear = Math.min(1, Math.max(0, revealElapsed / 0.85));
         heroOpen = 1 - Math.pow(1 - linear, 3);
       }
 
-      if (!this.revealNotified && heroOpen >= 0.75) {
+      if (!this.revealNotified && heroOpen >= 0.72) {
         this.revealNotified = true;
         this.onRevealFinished();
       }
 
-      // Dormir WebGL automáticamente fuera del Hero y Tour 3D para ahorrar 100% GPU
       const anyActive3D =
         this.revealStartMs === null ||
         heroOpen < 0.99 ||
@@ -219,16 +180,15 @@ export class CinemaStageScene {
         return;
       }
 
-      // Apertura rápida: el lente se abre en ~0.95s, avanza hacia la cámara y desaparece dejando el Hero despejado
       const zoomOutProgress =
         this.revealStartMs === null
           ? 0
-          : Math.min(1, Math.max(0, (revealElapsed - 0.55) / 0.65));
+          : Math.min(1, Math.max(0, (revealElapsed - 0.45) / 0.58));
       const scrollCutFade = Math.max(0, 1 - scroll.heroExit * 2.2);
       const lensFade =
         this.revealStartMs === null
           ? 1
-          : Math.min(1, Math.max(0, 1 - (revealElapsed - 0.72) / 0.45)) * scrollCutFade;
+          : Math.min(1, Math.max(0, 1 - (revealElapsed - 0.6) / 0.42)) * scrollCutFade;
 
       this.lens.update({
         openness: heroOpen + scroll.heroExit * 0.08,

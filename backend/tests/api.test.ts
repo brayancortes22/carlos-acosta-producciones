@@ -310,7 +310,7 @@ describe('Carlos Acosta Producciones API & Media Pipeline', () => {
     });
     assert.equal(delSvcRes.status, 200);
 
-    // Borrar item de portafolio elimina archivo en disco
+    // Borrar item de portafolio lo mueve a papelera (404 público)
     const delRes = await fetch(`${baseUrl}/api/cms/portfolio/${imgJson.item.id}`, {
       method: 'DELETE',
       headers: { Cookie: adminCookie },
@@ -318,5 +318,96 @@ describe('Carlos Acosta Producciones API & Media Pipeline', () => {
     assert.equal(delRes.status, 200);
     const missingServed = await fetch(`${baseUrl}${imgJson.item.fileUrl}`);
     assert.equal(missingServed.status, 404);
+
+    // Papelera contiene el item eliminado y permite restaurarlo
+    const trashRes = await fetch(`${baseUrl}/api/cms/portfolio/trash`, {
+      headers: { Cookie: adminCookie },
+    });
+    assert.equal(trashRes.status, 200);
+    const trashJson = (await trashRes.json()) as { items: Array<{ id: number }> };
+    assert.ok(trashJson.items.some((x) => x.id === imgJson.item.id));
+
+    const restoreRes = await fetch(`${baseUrl}/api/cms/portfolio/${imgJson.item.id}/restore`, {
+      method: 'POST',
+      headers: { Cookie: adminCookie },
+    });
+    assert.equal(restoreRes.status, 200);
+    const restoredServed = await fetch(`${baseUrl}${imgJson.item.fileUrl}`);
+    assert.equal(restoredServed.status, 200);
+
+    // Purge definitivo tras volver a enviar a papelera
+    await fetch(`${baseUrl}/api/cms/portfolio/${imgJson.item.id}`, {
+      method: 'DELETE',
+      headers: { Cookie: adminCookie },
+    });
+    const purgeRes = await fetch(`${baseUrl}/api/cms/portfolio/${imgJson.item.id}/purge`, {
+      method: 'DELETE',
+      headers: { Cookie: adminCookie },
+    });
+    assert.equal(purgeRes.status, 200);
+
+    // Reserva ágil de 4 campos (sin correo ni ciudad obligatorios)
+    const agileBookingRes = await fetch(`${baseUrl}/api/appointments`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'User-Agent': 'IntegrationTest/1.0' },
+      body: JSON.stringify({
+        clientName: 'Laura Méndez',
+        clientPhone: '+57 315 555 8899',
+        serviceSlug: 'fotografia-profesional',
+        eventDate: futureIsoDate(14),
+        timeSlot: 'manana',
+        consentAccepted: true,
+      }),
+    });
+    assert.equal(agileBookingRes.status, 201);
+    const agileJson = (await agileBookingRes.json()) as {
+      appointment: { locationCity: string; clientEmail: string };
+    };
+    assert.equal(agileJson.appointment.locationCity, 'Por confirmar');
+    assert.equal(agileJson.appointment.clientEmail, '');
+
+    // Cuota de volumen y respaldo ZIP descargable
+    const storageRes = await fetch(`${baseUrl}/api/cms/storage`, {
+      headers: { Cookie: adminCookie },
+    });
+    assert.equal(storageRes.status, 200);
+    const storageJson = (await storageRes.json()) as { quotaMb: number; maxUploadMb: number };
+    assert.equal(storageJson.quotaMb, studio.config.volumeQuotaMb);
+    assert.equal(storageJson.maxUploadMb, Math.round(studio.config.maxUploadBytes / (1024 * 1024)));
+
+    const backupRes = await fetch(`${baseUrl}/api/cms/backup`, {
+      headers: { Cookie: adminCookie },
+    });
+    assert.equal(backupRes.status, 200);
+    assert.match(backupRes.headers.get('content-type') ?? '', /application\/zip/);
+    const zipBytes = new Uint8Array(await backupRes.arrayBuffer());
+    assert.equal(zipBytes[0], 0x50);
+    assert.equal(zipBytes[1], 0x4b);
+
+    // Cambio de contraseña administrador + bloqueo temporal tras 5 fallos
+    const changePwRes = await fetch(`${baseUrl}/api/auth/change-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+      body: JSON.stringify({
+        currentPassword: 'TestPassword2026!',
+        newPassword: 'UpdatedPassword!456',
+      }),
+    });
+    assert.equal(changePwRes.status, 200);
+
+    for (let attempt = 1; attempt <= 4; attempt += 1) {
+      const failRes = await fetch(`${baseUrl}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'User-Agent': 'IntegrationTest/1.0' },
+        body: JSON.stringify({ email: studio.config.adminEmail, password: 'WrongPassword1!' }),
+      });
+      assert.equal(failRes.status, 401);
+    }
+    const lockRes = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'User-Agent': 'IntegrationTest/1.0' },
+      body: JSON.stringify({ email: studio.config.adminEmail, password: 'WrongPassword1!' }),
+    });
+    assert.equal(lockRes.status, 423);
   });
 });

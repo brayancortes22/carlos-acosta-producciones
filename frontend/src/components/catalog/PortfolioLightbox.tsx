@@ -2,7 +2,6 @@ import { useEffect } from 'react';
 import { Calendar, ChevronLeft, ChevronRight, Film, Image as ImageIcon, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { CATEGORY_LABELS, type PortfolioItem, type ServiceCategory } from '../../types/studio';
-import { formatBytesCompact } from '../../utils/format';
 
 interface PortfolioLightboxProps {
   items: PortfolioItem[];
@@ -48,10 +47,6 @@ export function PortfolioLightbox({
 
   const currentIdx = items.findIndex((i) => i.id === activeItem.id);
   const serviceSlug = CATEGORY_TO_SERVICE_SLUG[activeItem.category] ?? 'filmacion-drones';
-  const savingsPercent =
-    activeItem.originalBytes > activeItem.optimizedBytes && activeItem.originalBytes > 0
-      ? Math.round((1 - activeItem.optimizedBytes / activeItem.originalBytes) * 100)
-      : null;
 
   return (
     <div
@@ -69,12 +64,11 @@ export function PortfolioLightbox({
           type="button"
           aria-label="Cerrar vista previa"
           onClick={() => onSelect(null)}
-          className="absolute right-4 top-4 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/50 text-slate-200 hover:border-[#38BDF8] hover:text-white"
+          className="absolute right-4 top-4 z-10 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/60 text-[#F4EFE6] transition hover:border-[#E09F4B]"
         >
           <X className="h-5 w-5" />
         </button>
 
-        {/* Slot visual izquierdo */}
         <div className="overflow-hidden rounded-2xl bg-black lg:col-span-8">
           {activeItem.mediaType === 'video' ? (
             <video
@@ -95,43 +89,49 @@ export function PortfolioLightbox({
           )}
         </div>
 
-        {/* Ficha técnica derecha (estilo Redline Case Panel) */}
         <div className="flex flex-col justify-between gap-6 lg:col-span-4 lg:pt-4">
           <div>
-            <span className="font-tech inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-[#38BDF8]">
+            <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#6FAED4]">
               {activeItem.mediaType === 'video' ? (
-                <Film className="h-3.5 w-3.5" />
+                <Film className="h-4 w-4" />
               ) : (
-                <ImageIcon className="h-3.5 w-3.5" />
+                <ImageIcon className="h-4 w-4" />
               )}
               {CATEGORY_LABELS[activeItem.category]}
             </span>
 
-            <h2 className="font-display mt-3 text-2xl font-bold leading-tight text-white">
+            <h2 className="font-display mt-3 text-2xl font-bold leading-tight text-[#F4EFE6]">
               {activeItem.title}
             </h2>
 
             {activeItem.caption && (
-              <p className="mt-3 text-sm leading-relaxed text-slate-300">{activeItem.caption}</p>
+              <p className="mt-3 text-sm leading-relaxed text-[#C6D0DF]">{activeItem.caption}</p>
             )}
 
             <dl className="mt-6 space-y-2.5 border-t border-white/10 pt-4 text-xs">
-              <div className="flex justify-between">
-                <dt className="text-slate-400">Formato Web</dt>
-                <dd className="font-tech text-slate-200">
-                  {activeItem.mediaType === 'video' ? 'MP4 H.264 FastStart' : 'WebP Alta Nitidez'}
+              <div className="flex justify-between gap-3">
+                <dt className="text-[#9AA9BD]">Formato</dt>
+                <dd className="font-medium text-[#F4EFE6]">
+                  {activeItem.mediaType === 'video' ? 'Video 4K' : 'Fotografía de estudio'}
                 </dd>
               </div>
-              <div className="flex justify-between">
-                <dt className="text-slate-400">Relación / Aspecto</dt>
-                <dd className="font-tech text-slate-200">{activeItem.aspectRatio}</dd>
-              </div>
-              <div className="flex justify-between">
-                <dt className="text-slate-400">Peso Optimizado</dt>
-                <dd className="font-tech text-[#38BDF8]">
-                  {formatBytesCompact(activeItem.optimizedBytes)}
-                  {savingsPercent ? ` (-${savingsPercent}%)` : ''}
-                </dd>
+              {activeItem.clientName && (
+                <div className="flex justify-between gap-3">
+                  <dt className="text-[#9AA9BD]">Proyecto</dt>
+                  <dd className="text-right font-medium text-[#F4EFE6]">{activeItem.clientName}</dd>
+                </div>
+              )}
+              {activeItem.packageBundle && (
+                <div className="flex justify-between gap-3">
+                  <dt className="text-[#9AA9BD]">Paquete</dt>
+                  <dd className="text-right font-medium text-[#E09F4B]">
+                    {activeItem.packageBundle}
+                  </dd>
+                </div>
+              )}
+              <div className="flex justify-between gap-3">
+                <dt className="text-[#9AA9BD]">Proporción</dt>
+                <dd className="tabular-nums font-medium text-[#F4EFE6]">{activeItem.aspectRatio}</dd>
               </div>
             </dl>
           </div>
@@ -140,7 +140,7 @@ export function PortfolioLightbox({
             <Link
               to={`/agendar?service=${encodeURIComponent(serviceSlug)}`}
               onClick={() => onSelect(null)}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#38BDF8] px-5 py-3 text-xs font-semibold uppercase tracking-wider text-[#04060A] transition hover:bg-[#7DD3FC]"
+              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#E09F4B] px-5 py-3 text-xs font-semibold text-[#0B121B] transition hover:bg-[#EFC27F]"
             >
               <Calendar className="h-4 w-4" />
               Agendar una producción similar
@@ -153,17 +153,17 @@ export function PortfolioLightbox({
                   onClick={() =>
                     onSelect(items[(currentIdx - 1 + items.length) % items.length] ?? null)
                   }
-                  className="inline-flex flex-1 items-center justify-center gap-1 rounded-full border border-white/15 py-2 text-xs text-slate-200 hover:border-[#38BDF8]"
+                  className="inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-1 rounded-full border border-white/15 px-3 py-2 text-xs text-[#C6D0DF] hover:border-[#E09F4B] hover:text-[#F4EFE6]"
                 >
                   <ChevronLeft className="h-4 w-4" /> Anterior
                 </button>
-                <span className="font-tech px-2 text-xs text-slate-400">
+                <span className="tabular-nums px-2 text-xs text-[#9AA9BD]">
                   {String(currentIdx + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
                 </span>
                 <button
                   type="button"
                   onClick={() => onSelect(items[(currentIdx + 1) % items.length] ?? null)}
-                  className="inline-flex flex-1 items-center justify-center gap-1 rounded-full border border-white/15 py-2 text-xs text-slate-200 hover:border-[#38BDF8]"
+                  className="inline-flex min-h-[44px] flex-1 cursor-pointer items-center justify-center gap-1 rounded-full border border-white/15 px-3 py-2 text-xs text-[#C6D0DF] hover:border-[#E09F4B] hover:text-[#F4EFE6]"
                 >
                   Siguiente <ChevronRight className="h-4 w-4" />
                 </button>

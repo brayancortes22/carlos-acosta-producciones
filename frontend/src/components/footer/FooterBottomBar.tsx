@@ -27,8 +27,6 @@ export function FooterBottomBar({
           rel="noopener noreferrer"
           aria-label="WhatsApp"
           title="WhatsApp directo"
-          className="ca-rise"
-          style={{ animationDelay: '0.64s' }}
         >
           <MessageCircle className="h-5 w-5" />
         </a>
@@ -38,8 +36,6 @@ export function FooterBottomBar({
           rel="noopener noreferrer"
           aria-label="Facebook"
           title={facebookLabel || 'Facebook C.A Producciones'}
-          className="ca-rise"
-          style={{ animationDelay: '0.7s' }}
         >
           <Facebook className="h-5 w-5" />
         </a>
@@ -50,8 +46,6 @@ export function FooterBottomBar({
             rel="noopener noreferrer"
             aria-label="Instagram"
             title="Instagram"
-            className="ca-rise"
-            style={{ animationDelay: '0.76s' }}
           >
             <Instagram className="h-5 w-5" />
           </a>
@@ -63,8 +57,6 @@ export function FooterBottomBar({
             rel="noopener noreferrer"
             aria-label="YouTube"
             title="YouTube"
-            className="ca-rise"
-            style={{ animationDelay: '0.82s' }}
           >
             <Youtube className="h-5 w-5" />
           </a>
@@ -72,15 +64,9 @@ export function FooterBottomBar({
       </div>
 
       <nav className="ca-legal" aria-label="Legal">
-        <Link to="/privacidad" className="ca-rise" style={{ animationDelay: '0.7s' }}>
-          Política de Privacidad (Ley 1581)
-        </Link>
-        <Link to="/terminos" className="ca-rise" style={{ animationDelay: '0.78s' }}>
-          Términos y Aviso Aéreo UAEAC
-        </Link>
-        <span className="ca-rise text-slate-400" style={{ animationDelay: '0.86s' }}>
-          © 2026 {brandName} · Tarifas referenciales en COP
-        </span>
+        <Link to="/privacidad">Política de Privacidad (Ley 1581)</Link>
+        <Link to="/terminos">Términos y Aviso Aéreo UAEAC</Link>
+        <span className="text-[#9E978B]">© 2026 {brandName} · Tarifas en COP</span>
       </nav>
     </div>
   );

@@ -13,6 +13,8 @@ const WIDTH_PRESETS = [
 export function BulkWebpOptimizer() {
   const bulk = useBulkWebp();
   const [dragOver, setDragOver] = useState(false);
+  const supportsFolderPicker =
+    typeof window !== 'undefined' && 'showDirectoryPicker' in window;
 
   const totalBefore = bulk.items.reduce((acc, it) => acc + it.originalBytes, 0);
   const totalAfter = bulk.items.reduce((acc, it) => acc + it.compressedBytes, 0);
@@ -26,14 +28,14 @@ export function BulkWebpOptimizer() {
       <section className="rounded-3xl border border-white/10 bg-[#0B1426]/80 p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="font-tech text-[11px] uppercase tracking-[0.26em] text-[#38BDF8]">
-              Procesamiento local 100% en navegador · Drive / OneDrive
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#E09F4B]">
+              Procesamiento local en navegador · Drive / OneDrive
             </p>
-            <h2 className="font-display mt-1 text-2xl font-bold text-white">
+            <h2 className="font-display mt-1 text-2xl font-bold text-[#F4EFE6]">
               Compresor Masivo a WebP Liviano
             </h2>
-            <p className="mt-1 max-w-2xl text-xs text-slate-400">
-              Arrastra decenas de fotos pesadas RAW/JPG/PNG. Se optimizan directo en tu equipo y puedes bajarlas en ZIP o guardarlas directo en tu carpeta sincronizada de Google Drive o OneDrive.
+            <p className="mt-1 max-w-2xl text-xs text-[#C6D0DF]">
+              Arrastra tus fotos pesadas. Se optimizan directo en tu equipo y puedes descargarlas en ZIP siempre disponible{supportsFolderPicker ? ' o guardarlas directo en tu carpeta local de Drive/OneDrive.' : '.'}
             </p>
           </div>
 
@@ -58,10 +60,10 @@ export function BulkWebpOptimizer() {
                   key={preset.value}
                   type="button"
                   onClick={() => bulk.setMaxWidth(preset.value)}
-                  className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+                  className={`min-h-[44px] cursor-pointer rounded-full px-3.5 py-2 text-xs font-medium transition ${
                     bulk.maxWidth === preset.value
-                      ? 'bg-[#38BDF8] text-[#04060A]'
-                      : 'border border-white/15 bg-white/5 text-slate-300 hover:border-[#38BDF8]/50'
+                      ? 'bg-[#E09F4B] font-semibold text-[#0B121B]'
+                      : 'border border-white/15 bg-white/5 text-[#C6D0DF] hover:border-[#6FAED4]/55'
                   }`}
                 >
                   {preset.label}
@@ -144,17 +146,19 @@ export function BulkWebpOptimizer() {
               <button
                 type="button"
                 onClick={() => void bulk.downloadZipAll()}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#38BDF8] px-5 py-2.5 text-xs font-bold text-[#04060A] hover:bg-sky-300"
+                className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full bg-[#E09F4B] px-5 py-2.5 text-xs font-bold text-[#0B121B] hover:bg-[#EFC27F]"
               >
                 <PackageCheck className="h-4 w-4" /> Descargar lote (.zip)
               </button>
-              <button
-                type="button"
-                onClick={() => void bulk.saveToSyncFolder()}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-500/10 px-5 py-2.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/20"
-              >
-                <FolderSync className="h-4 w-4" /> Guardar en carpeta Drive / OneDrive
-              </button>
+              {supportsFolderPicker && (
+                <button
+                  type="button"
+                  onClick={() => void bulk.saveToSyncFolder()}
+                  className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-500/10 px-5 py-2.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/20"
+                >
+                  <FolderSync className="h-4 w-4" /> Guardar en carpeta Drive / OneDrive
+                </button>
+              )}
             </div>
             <button
               type="button"

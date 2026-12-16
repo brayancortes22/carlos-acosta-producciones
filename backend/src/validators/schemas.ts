@@ -9,6 +9,14 @@ export const loginSchema = z.object({
   password: z.string().min(6, 'Contraseña demasiado corta').max(128),
 });
 
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().min(6, 'Ingresa tu contraseña actual').max(128),
+  newPassword: z
+    .string()
+    .min(8, 'La nueva contraseña debe tener mínimo 8 caracteres')
+    .max(128),
+});
+
 export const createServiceSchema = z.object({
   name: z.string().trim().min(3, 'Nombre requerido').max(120),
   category: z.enum(categories),
@@ -85,7 +93,16 @@ export const updatePortfolioSchema = z.object({
 
 export const createAppointmentSchema = z.object({
   clientName: z.string().trim().min(2, 'Nombre requerido').max(120),
-  clientEmail: z.string().trim().email('Correo inválido').max(160),
+  clientEmail: z
+    .string()
+    .trim()
+    .max(160)
+    .optional()
+    .default('')
+    .refine(
+      (v) => v === '' || z.string().email().safeParse(v).success,
+      'Correo inválido',
+    ),
   clientPhone: z.string().trim().min(7, 'Teléfono o WhatsApp inválido').max(30),
   companyName: z.string().trim().max(120).optional().nullable(),
   serviceSlug: z.string().trim().min(2).max(80),
@@ -93,7 +110,13 @@ export const createAppointmentSchema = z.object({
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, 'Formato de fecha esperado YYYY-MM-DD'),
   timeSlot: z.enum(timeSlots),
-  locationCity: z.string().trim().min(2, 'Ciudad o locación requerida').max(120),
+  locationCity: z
+    .string()
+    .trim()
+    .max(120)
+    .optional()
+    .default('Por confirmar')
+    .transform((v) => (v && v.length >= 2 ? v : 'Por confirmar')),
   budgetRange: z.string().trim().max(80).optional().nullable(),
   notes: z.string().trim().max(1200).optional().nullable(),
   consentAccepted: z.literal(true, {
@@ -106,6 +129,16 @@ export const createAppointmentSchema = z.object({
 
 export const updateAppointmentStatusSchema = z.object({
   status: z.enum(appointmentStatuses),
+});
+
+export const updateAppointmentDetailsSchema = z.object({
+  status: z.enum(appointmentStatuses).optional(),
+  eventDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Formato YYYY-MM-DD')
+    .optional(),
+  timeSlot: z.enum(timeSlots).optional(),
+  notes: z.string().trim().max(1200).nullable().optional(),
 });
 
 export const updateSettingsSchema = z.record(

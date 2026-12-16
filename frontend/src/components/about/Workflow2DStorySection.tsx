@@ -1,41 +1,44 @@
 import { useEffect, useRef, useState } from 'react';
-import { BookOpen, Calendar, Sparkles } from 'lucide-react';
+import { BookOpen, Calendar, Camera, SlidersHorizontal, TabletSmartphone } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import '../../styles/workflow-story-2d.css';
-import { Scene01Capture2D } from './Scene01Capture2D';
-import { Scene02Editing2D } from './Scene02Editing2D';
-import { Scene03Delivery2D } from './Scene03Delivery2D';
+import { assetUrl } from '../../utils/assetUrl';
 
 const STORY_STEPS = [
   {
     id: 'step-captura',
     number: '01',
-    tag: 'PASO 01 // FILMACIÓN & DRON',
-    title: 'Llegamos, encuadramos y disparamos cuadro a cuadro',
+    tag: 'Rodaje en tierra y aire',
+    title: 'Encuadramos y capturamos cada plano con intención',
     description:
-      'Desde la cámara en tierra con estabilizador hasta tomas aéreas con dron, capturamos cada ángulo en secuencia real de trabajo para sacar la mejor historia de tu marca o evento.',
-    highlight: 'Tomas sincronizadas tierra + aire · apertura fotográfica dinámica',
-    Scene: Scene01Capture2D,
+      'Desde cámara estabilizada en tierra hasta vuelos de precisión con dron, registramos el entorno, la luz natural y el ritmo real de tu marca o evento.',
+    highlight: 'Dirección de fotografía · Estabilización y tomas aéreas 4K',
+    image: '/assets/carlos-fase-1-rodaje.webp',
+    alt: 'Carlos Acosta en rodaje audiovisual con cámara y drone en locación',
+    Icon: Camera,
   },
   {
     id: 'step-edicion',
     number: '02',
-    tag: 'PASO 02 // EDICIÓN & COLORIMETRÍA',
-    title: 'Subimos color, balanceamos luz y recortamos cada toma',
+    tag: 'Colorimetría y montaje',
+    title: 'Calibramos el color, el ritmo y la nitidez de cada pieza',
     description:
-      'Refinamos saturación, contraste y temperatura de color foto por foto, cortamos los mejores momentos en línea de tiempo y comprimimos cada archivo para que cargue al instante sin perder nitidez.',
-    highlight: 'Etalonaje calibrado +/- color · montaje rítmico y compresión WebP/MP4',
-    Scene: Scene02Editing2D,
+      'Balanceamos luces, pieles y contraste en posproducción, depuramos la selección cuadro a cuadro y exportamos entregas listas para web, TV y redes.',
+    highlight: 'Gradación de color cinematográfica · Diseño sonoro y cortes verticales',
+    image: '/assets/carlos-fase-2-edicion.webp',
+    alt: 'Estación de edición y gradación de color en estudio de Carlos Acosta',
+    Icon: SlidersHorizontal,
   },
   {
     id: 'step-entrega',
     number: '03',
-    tag: 'PASO 03 // ENTREGA AL CLIENTE',
-    title: 'Lo enviamos listo en tu álbum interactivo, laptop y iPad',
+    tag: 'Entrega privada al cliente',
+    title: 'Recibe todo tu proyecto listo en álbum interactivo y en tus dispositivos',
     description:
-      'Entregamos todo tu paquete ordenado para que el cliente revise, hojee su álbum desde el computador o tablet, descargue sus fotos y lance sus campañas digitales el mismo día.',
-    highlight: 'Álbum 3D privado · formatos para redes, pauta Ads y pantallas',
-    Scene: Scene03Delivery2D,
+      'Accede a tus fotografías y videos ordenados por campaña desde el computador, tablet o celular para aprobar, compartir y publicar sin pérdida de calidad.',
+    highlight: 'Álbum interactivo por proyecto · Material listo para campañas',
+    image: '/assets/carlos-fase-3-catalogo.webp',
+    alt: 'Presentación de catálogo audiovisual y entregas al cliente en pantalla',
+    Icon: TabletSmartphone,
   },
 ];
 
@@ -53,7 +56,7 @@ export function Workflow2DStorySection() {
           }
         }
       },
-      { threshold: 0.48 },
+      { threshold: 0.45 },
     );
 
     cardsRef.current.forEach((node) => {
@@ -69,12 +72,11 @@ export function Workflow2DStorySection() {
     >
       <div className="mb-10 flex flex-col justify-between gap-4 border-b border-white/10 pb-6 md:flex-row md:items-end">
         <div>
-          <p className="font-tech inline-flex items-center gap-2 text-xs uppercase tracking-[0.22em] text-[#38BDF8]">
-            <Sparkles className="h-3.5 w-3.5" />
-            Proceso Ilustrado en 2D
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#E09F4B]">
+            Cómo trabajamos paso a paso
           </p>
-          <h2 className="font-display mt-2.5 text-3xl font-bold text-white sm:text-4xl">
-            Conoce cómo <span className="font-editorial italic text-[#38BDF8]">trabajamos</span>
+          <h2 className="font-display mt-2 text-3xl font-bold text-[#F4EFE6] sm:text-4xl">
+            Del rodaje en locación a tu entrega final
           </h2>
         </div>
 
@@ -87,10 +89,10 @@ export function Workflow2DStorySection() {
                 setActiveIndex(idx);
                 cardsRef.current[idx]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
               }}
-              className={`cursor-pointer rounded-full border px-3.5 py-1.5 font-tech text-[11px] uppercase tracking-wider transition ${
+              className={`min-h-[44px] cursor-pointer rounded-full border px-4 py-2 text-xs font-semibold transition ${
                 activeIndex === idx
-                  ? 'border-[#38BDF8] bg-[#38BDF8]/15 text-[#7DD3FC]'
-                  : 'border-white/15 bg-white/[0.03] text-slate-400 hover:text-white'
+                  ? 'border-[#E09F4B] bg-[#E09F4B]/18 text-[#E09F4B]'
+                  : 'border-white/15 bg-white/[0.04] text-[#C6D0DF] hover:text-[#F4EFE6]'
               }`}
             >
               Paso {step.number}
@@ -101,9 +103,9 @@ export function Workflow2DStorySection() {
 
       <div className="space-y-8">
         {STORY_STEPS.map((step, idx) => {
-          const { Scene } = step;
           const isFocused = activeIndex === idx;
           const reverseLayout = idx % 2 === 1;
+          const StepIcon = step.Icon;
 
           return (
             <article
@@ -114,8 +116,8 @@ export function Workflow2DStorySection() {
               data-step-index={idx}
               className={`curatorial-card grid grid-cols-1 items-center gap-6 rounded-3xl p-6 transition-all duration-500 sm:p-8 lg:grid-cols-12 ${
                 isFocused
-                  ? 'border-[#38BDF8]/45 shadow-[0_20px_54px_rgba(8,22,48,0.65)]'
-                  : 'border-white/10 opacity-90'
+                  ? 'border-[#E09F4B]/45 shadow-[0_20px_54px_rgba(4,9,18,0.65)]'
+                  : 'border-white/10 opacity-95'
               }`}
             >
               <div
@@ -123,19 +125,20 @@ export function Workflow2DStorySection() {
                   reverseLayout ? 'lg:order-2' : 'lg:order-1'
                 }`}
               >
-                <span className="inline-flex items-center gap-2 rounded-full border border-[#38BDF8]/35 bg-[#38BDF8]/10 px-3 py-1 font-tech text-[11px] uppercase tracking-wider text-[#38BDF8]">
-                  {step.tag}
+                <span className="inline-flex items-center gap-2 rounded-full border border-[#6FAED4]/35 bg-[#6FAED4]/10 px-3 py-1 text-xs font-semibold text-[#6FAED4]">
+                  <StepIcon className="h-3.5 w-3.5" />
+                  Paso {step.number} · {step.tag}
                 </span>
 
-                <h3 className="font-display text-2xl font-bold leading-tight text-white sm:text-3xl">
+                <h3 className="font-display text-2xl font-bold leading-tight text-[#F4EFE6] sm:text-3xl">
                   {step.title}
                 </h3>
 
-                <p className="text-sm leading-relaxed text-slate-300 sm:text-base">
+                <p className="text-sm leading-relaxed text-[#C6D0DF] sm:text-base">
                   {step.description}
                 </p>
 
-                <p className="rounded-xl border border-white/10 bg-[#04060A]/60 px-3.5 py-2 font-tech text-[11px] text-[#FBBF24]">
+                <p className="rounded-xl border border-white/10 bg-[#0B121B]/75 px-3.5 py-2.5 text-xs font-medium text-[#E09F4B]">
                   {step.highlight}
                 </p>
 
@@ -143,16 +146,16 @@ export function Workflow2DStorySection() {
                   <div className="flex flex-wrap gap-3 pt-2">
                     <Link
                       to="/catalogo"
-                      className="inline-flex items-center gap-2 rounded-full bg-[#38BDF8] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[#04060A] transition hover:bg-[#7DD3FC]"
+                      className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#E09F4B] px-5 py-2.5 text-xs font-bold text-[#0B121B] transition hover:bg-[#EFC27F]"
                     >
                       <BookOpen className="h-4 w-4" />
-                      Ver Álbum 3D
+                      Ver Álbum
                     </Link>
                     <Link
                       to="/agendar"
-                      className="inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white transition hover:border-[#38BDF8]"
+                      className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/20 px-5 py-2.5 text-xs font-semibold text-[#F4EFE6] transition hover:border-[#E09F4B]"
                     >
-                      <Calendar className="h-4 w-4 text-[#38BDF8]" />
+                      <Calendar className="h-4 w-4 text-[#E09F4B]" />
                       Agendar
                     </Link>
                   </div>
@@ -160,11 +163,26 @@ export function Workflow2DStorySection() {
               </div>
 
               <div
-                className={`overflow-hidden rounded-2xl border border-white/10 bg-[#050B16] shadow-inner lg:col-span-7 ${
+                className={`group relative overflow-hidden rounded-2xl border border-white/15 bg-[#0B121B] lg:col-span-7 ${
                   reverseLayout ? 'lg:order-1' : 'lg:order-2'
                 }`}
               >
-                <Scene />
+                <div className="relative aspect-[16/10] w-full overflow-hidden">
+                  <img
+                    src={assetUrl(step.image)}
+                    alt={step.alt}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B121B]/80 via-transparent to-transparent" />
+                  <div className="pointer-events-none absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 rounded-xl border border-white/15 bg-[#0B121B]/85 px-3.5 py-2 backdrop-blur-md">
+                    <span className="tabular-nums text-xs font-semibold text-[#E09F4B]">
+                      Fase {step.number}
+                    </span>
+                    <span className="text-xs font-medium text-[#C6D0DF]">{step.tag}</span>
+                  </div>
+                </div>
               </div>
             </article>
           );

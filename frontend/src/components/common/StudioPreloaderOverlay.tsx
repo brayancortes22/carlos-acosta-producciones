@@ -1,6 +1,9 @@
 import { memo, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import { FastForward } from 'lucide-react';
 import { assetUrl } from '../../utils/assetUrl';
+
+const INTRO_SEEN_KEY = 'ca_studio_intro_seen_v1';
 
 interface StudioPreloaderOverlayProps {
   onBootComplete: () => void;
@@ -12,103 +15,103 @@ export const StudioPreloaderOverlay = memo(function StudioPreloaderOverlay({
   brandName = 'Carlos Acosta Producciones',
 }: StudioPreloaderOverlayProps) {
   const location = useLocation();
-  const [bootVisible, setBootVisible] = useState(true);
-  const [fadingOut, setFadingOut] = useState(false);
-  const [progress, setProgress] = useState(18);
+  const isHome = location.pathname === '/';
   const [routeBar, setRouteBar] = useState(false);
+
+  const [introActive, setIntroActive] = useState(() => {
+    if (typeof window === 'undefined' || !isHome) return false;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+    try {
+      return window.localStorage.getItem(INTRO_SEEN_KEY) !== '1';
+    } catch {
+      return false;
+    }
+  });
+  const [closing, setClosing] = useState(false);
 
   useEffect(() => {
     setRouteBar(true);
-    const timer = window.setTimeout(() => setRouteBar(false), 420);
+    const timer = window.setTimeout(() => setRouteBar(false), 360);
     return () => window.clearTimeout(timer);
   }, [location.pathname, location.search]);
 
   useEffect(() => {
+    if (!introActive) {
+      onBootComplete();
+      return;
+    }
+
     let cancelled = false;
-    const minWait = new Promise<void>((resolve) => window.setTimeout(resolve, 750));
-
-    const preloadImg = (src: string) =>
-      new Promise<void>((resolve) => {
-        const img = new Image();
-        img.onload = () => resolve();
-        img.onerror = () => resolve();
-        img.src = src;
-      });
-
-    const fontsReady =
-      typeof document !== 'undefined' && 'fonts' in document
-        ? document.fonts.ready.then(() => undefined).catch(() => undefined)
-        : Promise.resolve();
-
-    const safetyTimeout = new Promise<void>((resolve) => window.setTimeout(resolve, 2200));
-
-    const ticker = window.setInterval(() => {
-      setProgress((prev) => (prev < 92 ? prev + 11 : prev));
-    }, 95);
-
-    Promise.race([
-      Promise.all([
-        minWait,
-        fontsReady,
-        preloadImg(assetUrl('/assets/logo-carlos-acosta.webp')),
-        preloadImg(assetUrl('/assets/aerial-night-plate.webp')),
-      ]),
-      safetyTimeout,
-    ]).then(() => {
+    const finishIntro = () => {
       if (cancelled) return;
-      window.clearInterval(ticker);
-      setProgress(100);
-      setFadingOut(true);
+      try {
+        window.localStorage.setItem(INTRO_SEEN_KEY, '1');
+      } catch {
+        // Sin almacenamiento persistente disponible
+      }
+      setClosing(true);
       onBootComplete();
       window.setTimeout(() => {
-        if (!cancelled) setBootVisible(false);
-      }, 420);
-    });
+        if (!cancelled) setIntroActive(false);
+      }, 450);
+    };
 
+    // Máximo 2.8s para el destello de apertura sin impedir ver ni leer el Hero desde el ms 0
+    const timer = window.setTimeout(finishIntro, 2400);
     return () => {
       cancelled = true;
-      window.clearInterval(ticker);
+      window.clearTimeout(timer);
     };
-  }, [onBootComplete]);
+  }, [introActive, onBootComplete]);
+
+  const handleSkip = () => {
+    try {
+      window.localStorage.setItem(INTRO_SEEN_KEY, '1');
+    } catch {
+      // Ignorado
+    }
+    setClosing(true);
+    onBootComplete();
+    window.setTimeout(() => setIntroActive(false), 260);
+  };
 
   return (
     <>
-      {bootVisible && (
+      {introActive && isHome && (
         <div
-          aria-hidden={fadingOut}
-          className={`fixed inset-0 z-[130] flex flex-col items-center justify-center gap-6 bg-[#0A1222] transition-opacity duration-500 ${
-            fadingOut ? 'pointer-events-none opacity-0' : 'opacity-100'
+          aria-hidden={closing}
+          className={`pointer-events-none fixed inset-x-0 bottom-5 z-[60] flex justify-center px-4 transition-opacity duration-300 ${
+            closing ? 'opacity-0' : 'opacity-100'
           }`}
         >
-          <div className="relative flex h-32 w-32 items-center justify-center sm:h-36 sm:w-36">
-            <span className="absolute inset-0 rounded-full border border-[#38BDF8]/20" />
-            <span className="absolute inset-0 animate-spin rounded-full border-2 border-transparent border-t-[#38BDF8] border-r-amber-300/80" />
+          <div className="pointer-events-auto inline-flex items-center gap-3 rounded-full border border-[#F4EFE6]/20 bg-[#0B121B]/90 py-1.5 pl-4 pr-2 backdrop-blur-md shadow-xl">
             <img
-              src={assetUrl('/assets/logo-carlos-acosta.webp')}
+              src={assetUrl('/assets/logo-carlos-acosta-sm.webp')}
               alt={brandName}
-              width={912}
-              height={653}
-              className="relative z-10 h-16 w-auto object-contain px-3 drop-shadow-[0_0_24px_rgba(56,189,248,0.4)]"
+              width={240}
+              height={172}
+              className="h-6 w-auto object-contain"
             />
-          </div>
-
-          <div className="text-center">
-            <p className="font-tech text-[11px] uppercase tracking-[0.28em] text-[#38BDF8]">
-              C.A PRODUCCIONES · CALIBRANDO ÓPTICA
-            </p>
-            <p className="font-tech mt-2 text-xs text-slate-400">{progress}%</p>
+            <span className="text-xs font-medium text-[#D4CDC2]">Apertura de óptica</span>
+            <button
+              type="button"
+              onClick={handleSkip}
+              className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full bg-[#E09F4B] px-4 text-xs font-semibold text-[#0B121B] transition hover:bg-[#EFC27F]"
+            >
+              Saltar intro
+              <FastForward className="h-3.5 w-3.5" />
+            </button>
           </div>
         </div>
       )}
 
-      {/* Barra superior continua al navegar entre vistas */}
       <div
         aria-hidden="true"
-        className={`pointer-events-none fixed inset-x-0 top-0 z-[140] h-[3px] overflow-hidden transition-opacity duration-200 ${
+        className={`pointer-events-none fixed inset-x-0 top-0 z-[70] h-[2px] transition-opacity duration-200 ${
           routeBar ? 'opacity-100' : 'opacity-0'
         }`}
       >
-        <div className="h-full w-1/2 animate-pulse rounded-full bg-gradient-to-r from-[#38BDF8] via-amber-300 to-[#38BDF8] shadow-[0_0_12px_rgba(56,189,248,0.75)]" />
+        <div className="h-full w-1/2 animate-pulse bg-gradient-to-r from-[#6FAED4] via-[#E09F4B] to-[#6FAED4]" />
       </div>
     </>
   );
